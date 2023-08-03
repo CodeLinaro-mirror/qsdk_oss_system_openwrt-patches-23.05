@@ -34,9 +34,9 @@ index 12ef5d1dc7..4eb670da96 100644
  OVERRIDELIST:=$(TMP_DIR)/info/.overrides-$(SCAN_TARGET)-$(SCAN_COOKIE)
 +QSDK_PACKAGE_DIR:=$(TOPDIR)/target/linux/feeds
  
+ export ORIG_PATH:=$(if $(ORIG_PATH),$(ORIG_PATH),$(PATH))
  export PATH:=$(STAGING_DIR_HOST)/bin:$(PATH)
- 
-@@ -18,7 +19,7 @@ $(if $(patsubst feeds/%,,$(1)),,$(word 2,$(subst /, ,$(1))))
+@@ -19,7 +20,7 @@ $(if $(patsubst feeds/%,,$(1)),,$(word 2,$(subst /, ,$(1))))
  endef
  
  ifeq ($(SCAN_NAME),target)
