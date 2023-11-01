@@ -1,0 +1,26 @@
+From 62af5cb47eefc53580e489183b1e2d6cbd6c66e2 Mon Sep 17 00:00:00 2001
+From: Amruth S <quic_amrus@quicinc.com>
+Date: Tue, 3 Oct 2023 02:13:55 -0700
+Subject: [PATCH] Adding nss-sap feeds folder to feeds.conf
+
+Change-Id: I19aa808f36b8d180e0f225fe8a4c64a1423cd3ee
+Signed-off-by: Amruth S <quic_amrus@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index b51297262b42..0faa8b387e2f 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -13,6 +13,7 @@ src-link wifi_debug_tools ../qca/feeds/wifi-debug-tools
+ src-link wifi_fw_headers ../qca/feeds/wifi-fw-headers
+ src-link athdiag ../qca/feeds/athdiag
+ src-link wlan ../qca/feeds/wlan
++src-link nss_sap ../qca/feeds/nss-sap
+ src-link qca ../qca/feeds/qca
+ src-link qca_hk ../qca/feeds/qca_hk
+ src-link sigma_dut ../qca/feeds/sigma-dut
+-- 
+2.34.1
+

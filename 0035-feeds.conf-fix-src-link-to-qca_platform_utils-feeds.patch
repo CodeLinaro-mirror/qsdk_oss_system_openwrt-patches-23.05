@@ -1,0 +1,27 @@
+From 13d0a0705144fb9f23cc330ad96ef60988fb37e3 Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Thu, 13 Jul 2023 11:55:25 +0530
+Subject: [PATCH] feeds.conf: fix src-link to qca_platform_utils feeds
+
+Change-Id: I69ce3a90223abc2d3770a2faf8e762185f215f86
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+---
+ feeds.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/feeds.conf b/feeds.conf
+index 34d93ed0927c..7688f1947dd9 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -4,7 +4,7 @@ src-git-full routing https://git.openwrt.org/feed/routing.git;openwrt-23.05
+ src-link bootloader ../qca/feeds/bootloader
+ src-link qcom_utils_internal ../qca/feeds/qcom-utils-internal
+ src-link platform_utils ../qca/feeds/platform_utils
+-src-link qca_platform_utils ../qca/feeds/qca-platform-proprietary
++src-link qca_platform_utils ../qca/feeds/qca-platform-utils
+ src-link networking ../qca/feeds/networking
+ src-link nss_host ../qca/feeds/nss-host
+ src-link ssdk ../qca/feeds/ssdk
+-- 
+2.34.1
+

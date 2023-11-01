@@ -1,0 +1,26 @@
+From 37f01827e7c4068022eaf38f741e972fa5892f65 Mon Sep 17 00:00:00 2001
+From: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+Date: Thu, 7 Sep 2023 15:18:33 +0530
+Subject: [PATCH] feeds.conf: Add src-link for routing feed
+
+Change-Id: Ic970ad6030b145063a902bc3dc465562ac5179a6
+Signed-off-by: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+---
+ feeds.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/feeds.conf b/feeds.conf
+index 25855e3e21ca..b51297262b42 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -1,6 +1,6 @@
+ src-git-full packages https://git.openwrt.org/feed/packages.git;openwrt-23.05
+ src-git-full luci https://git.openwrt.org/project/luci.git;openwrt-23.05
+-src-git-full routing https://git.openwrt.org/feed/routing.git;openwrt-23.05
++src-link routing ../qca/feeds/routing
+ src-link bootloader ../qca/feeds/bootloader
+ src-link qcom_utils_internal ../qca/feeds/qcom-utils-internal
+ src-link platform_utils ../qca/feeds/platform_utils
+-- 
+2.34.1
+

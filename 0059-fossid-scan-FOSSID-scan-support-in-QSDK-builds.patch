@@ -1,0 +1,83 @@
+From 81ada909a40de104b05bf09d4336525ae0e1d52d Mon Sep 17 00:00:00 2001
+From: Madhurya Kandamuru <quic_madhurya@quicinc.com>
+Date: Tue, 26 Sep 2023 16:29:00 +0530
+Subject: [PATCH] fossid scan: FOSSID scan support in QSDK builds
+
+This change enables FOSSID scan to be triggered in parallel
+with the QSDK build. This can be enabled by setting the config
+'CONFIG_FOSSID_SCAN=s' during the build along with make -
+'make V=ew -j16 CONFIG_FOSSID_SCAN=s'
+
+Setting this config runs the scan in parallel to the build, sends the
+generated output JSON from the FOSSID to the VSF API for the report
+generation which converts the JSON into Excel report.
+
+If the developer is compiling a single package and wants the
+FOSSID scan report for that package, make command will be -
+'make <package_path> V=ew CONFIG_FOSSID_SCAN=sr'
+
+The credentials to access the VSF API through curl will be
+read from the netrc file.
+
+Change-Id: I2609f60a4ab7461eca2421f9d559ab3a3ea91cca
+Signed-off-by: Madhurya Kandamuru <quic_madhurya@quicinc.com>
+---
+ include/kernel-build.mk | 6 ++++++
+ include/package.mk      | 6 ++++++
+ package/Makefile        | 6 ++++++
+ 3 files changed, 18 insertions(+)
+
+diff --git a/include/kernel-build.mk b/include/kernel-build.mk
+index 5b332258f8b8..02db830ae757 100644
+--- a/include/kernel-build.mk
++++ b/include/kernel-build.mk
+@@ -126,6 +126,12 @@ define BuildKernel
+ 	) > $$@
+ 
+   $(STAMP_CONFIGURED): $(STAMP_PREPARED) $(LINUX_KCONFIG_LIST) $(TOPDIR)/.config FORCE
++	if [[ "$(CONFIG_FOSSID_SCAN)" == *'s'* ]]; then \
++		[[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
++		$(TOPDIR)/scripts/fossid.sh --build_scan "$(BOARD)" "$(SUBTARGET)" \
++		"$(LINUX_DIR)" "$(BUILD_DIR)" "$(CONFIG_FOSSID_SCAN)" || \
++		echo "$(TOPDIR)/scripts/fossid.sh is missing"; \
++	fi
+ 	$(Kernel/Configure)
+ 	touch $$@
+ 
+diff --git a/include/package.mk b/include/package.mk
+index de68e37969ec..d55e4270c167 100644
+--- a/include/package.mk
++++ b/include/package.mk
+@@ -223,6 +223,12 @@ define Build/CoreTargets
+ 	$(Build/Prepare)
+ 	$(foreach hook,$(Hooks/Prepare/Post),$(call $(hook))$(sep))
+ 	touch $$@
++	if [[ "$(CONFIG_FOSSID_SCAN)" == *'s'* ]]; then \
++		[[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
++		$(TOPDIR)/scripts/fossid.sh --build_scan "$(BOARD)" "$(SUBTARGET)" \
++		"$(PKG_BUILD_DIR)" "$(BUILD_DIR)" "$(CONFIG_FOSSID_SCAN)" || \
++		echo "$(TOPDIR)/scripts/fossid.sh is missing"; \
++	fi
+ 
+   $(call Build/Exports,$(STAMP_CONFIGURED))
+   $(STAMP_CONFIGURED): $(STAMP_PREPARED) $(STAMP_CONFIGURED_DEPENDS)
+diff --git a/package/Makefile b/package/Makefile
+index 4b8df7f484de..d12346101efe 100644
+--- a/package/Makefile
++++ b/package/Makefile
+@@ -98,6 +98,12 @@ $(curdir)/index: FORCE
+ 		sed -i 's/, }}/}}/' index.json; \
+ 		gzip -9nc Packages > Packages.gz; \
+ 	); done
++ifdef CONFIG_FOSSID_SCAN
++	@echo Generating FOSSID report for this build
++	[[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
++	$(TOPDIR)/scripts/fossid.sh --scan_complete "$(BOARD)" "$(SUBTARGET)" "$(BUILD_DIR)" || \
++	echo "$(TOPDIR)/scripts/fossid.sh is missing"
++endif
+ ifdef CONFIG_SIGNED_PACKAGES
+ 	@echo Signing package index...
+ 	@for d in $(PACKAGE_SUBDIRS); do ( \
+-- 
+2.34.1
+

@@ -1,0 +1,37 @@
+From 644b02d1675131af0ebba5773457cb378e3995d7 Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Thu, 14 Sep 2023 17:45:02 +0530
+Subject: [PATCH] mac80211: add external patch_dir support
+
+Change-Id: I802ea13177cf2564026493354da6612805a97ffc
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+---
+ package/kernel/mac80211/Makefile | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
+index eba12ed332f2..2fff3740ffc6 100644
+--- a/package/kernel/mac80211/Makefile
++++ b/package/kernel/mac80211/Makefile
+@@ -345,6 +345,8 @@ ifeq ($(strip $(CONFIG_EXTERNAL_KERNEL_TREE)),"")
+   endif
+ endif
+ 
++EXTERNAL_PATCH_DIR:=$(TOPDIR)/openwrt-patches/package/kernel/mac80211/patches
++
+ define Build/Patch
+ 	$(if $(QUILT),rm -rf $(PKG_BUILD_DIR)/patches; mkdir -p $(PKG_BUILD_DIR)/patches)
+ 	$(call PatchDir,$(PKG_BUILD_DIR),$(PATCH_DIR)/build,build/)
+@@ -362,6 +364,9 @@ ifneq ($(QCOM),y)
+ 	$(call PatchDir,$(PKG_BUILD_DIR),$(PATCH_DIR)/brcm,brcm/)
+ 	$(call PatchDir,$(PKG_BUILD_DIR),$(PATCH_DIR)/rtl,rtl/)
+ endif
++	$(call PatchDir,$(PKG_BUILD_DIR),$(EXTERNAL_PATCH_DIR)/subsys,subsys/)
++	$(call PatchDir,$(PKG_BUILD_DIR),$(EXTERNAL_PATCH_DIR)/ath11k,ath11k/)
++	$(call PatchDir,$(PKG_BUILD_DIR),$(EXTERNAL_PATCH_DIR)/ath12k,ath12k/)
+ 	$(if $(QUILT),touch $(PKG_BUILD_DIR)/.quilt_used)
+ endef
+ 
+-- 
+2.34.1
+

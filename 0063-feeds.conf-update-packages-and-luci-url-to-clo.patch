@@ -1,0 +1,26 @@
+From f5c1a05ab4bd93478183fac17651ae580d4114f3 Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Thu, 26 Oct 2023 20:13:27 +0530
+Subject: [PATCH] feeds.conf: update packages and luci url to clo
+
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+Change-Id: Ia1dbe5290d2d7d816920a5248309c998524be9ef
+---
+ feeds.conf | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/feeds.conf b/feeds.conf
+index d3a3c407f2e4..8265d6f5d4e8 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -1,5 +1,5 @@
+-src-git-full packages https://git.openwrt.org/feed/packages.git;openwrt-23.05
+-src-git-full luci https://git.openwrt.org/project/luci.git;openwrt-23.05
++src-git-full packages https://git.codelinaro.org/clo/qsdk/oss/system/feeds/packages.git;github-openwrt/openwrt-23.05
++src-git-full luci https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git;github-openwrt/openwrt-23.05
+ src-link routing ../qca/feeds/routing
+ src-link bootloader ../qca/feeds/bootloader
+ src-link qcom_utils_internal ../qca/feeds/qcom-utils-internal
+-- 
+2.34.1
+

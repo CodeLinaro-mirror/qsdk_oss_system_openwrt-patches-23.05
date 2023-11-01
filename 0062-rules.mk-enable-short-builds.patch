@@ -1,0 +1,31 @@
+From 3dbdb8b4e134d707b123af12cbf7c709818f7632 Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Thu, 16 Mar 2023 18:55:33 +0530
+Subject: [PATCH] rules.mk: enable short builds
+
+if enabled, build_dir and staging_dir paths will be shortened
+
+Change-Id: I44bf6dcf2ae9561f7e624721d7f0203b28035a81
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+---
+ rules.mk | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/rules.mk b/rules.mk
+index ff2e5e102d5d..2a128f40c050 100644
+--- a/rules.mk
++++ b/rules.mk
+@@ -123,8 +123,8 @@ ifeq ($(CONFIG_EXTERNAL_TOOLCHAIN),)
+   GNU_TARGET_NAME=$(OPTIMIZE_FOR_CPU)-openwrt-linux
+   DIR_SUFFIX:=_$(LIBC)$(if $(CONFIG_arm),_eabi)
+   BIN_DIR:=$(BIN_DIR)$(if $(CONFIG_USE_MUSL),,-$(LIBC))
+-  TARGET_DIR_NAME = target-$(ARCH)$(ARCH_SUFFIX)$(DIR_SUFFIX)$(if $(BUILD_SUFFIX),_$(BUILD_SUFFIX))
+-  TOOLCHAIN_DIR_NAME = toolchain-$(ARCH)$(ARCH_SUFFIX)_gcc-$(GCCV)$(DIR_SUFFIX)
++  TARGET_DIR_NAME = target-$(if $(CONFIG_BUILD_SHORTENED_PATH),$(ARCH),$(ARCH)$(ARCH_SUFFIX)$(DIR_SUFFIX)$(if $(BUILD_SUFFIX),_$(BUILD_SUFFIX)))
++  TOOLCHAIN_DIR_NAME = toolchain-$(if $(CONFIG_BUILD_SHORTENED_PATH),$(ARCH),$(ARCH)$(ARCH_SUFFIX)_gcc-$(GCCV)$(DIR_SUFFIX))
+ else
+   ifeq ($(CONFIG_NATIVE_TOOLCHAIN),)
+     GNU_TARGET_NAME=$(call qstrip,$(CONFIG_TARGET_NAME))
+-- 
+2.34.1
+

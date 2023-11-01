@@ -1,0 +1,60 @@
+From 58b6ffab65fb4da173edeeedfff77e27f73a347e Mon Sep 17 00:00:00 2001
+From: ratchaya <quic_ratchaya@quicinc.com>
+Date: Fri, 27 Oct 2023 13:28:00 +0530
+Subject: [PATCH] Revert "firewall4: Add firewall disabled option in config"
+
+This reverts commit 4c98918e1665cf48a200d28a9974681fdd63070a.
+
+Change-Id: I0d76e0341653ce95acbb9cde2f6e2c7f34d49b6d
+Signed-off-by: ratchaya <quic_ratchaya@quicinc.com>
+---
+ .../002_firewall_disabled_option.patch        | 37 -------------------
+ 1 file changed, 37 deletions(-)
+ delete mode 100644 package/network/config/firewall4/patches/002_firewall_disabled_option.patch
+
+diff --git a/package/network/config/firewall4/patches/002_firewall_disabled_option.patch b/package/network/config/firewall4/patches/002_firewall_disabled_option.patch
+deleted file mode 100644
+index 9a7d771be2b1..000000000000
+--- a/package/network/config/firewall4/patches/002_firewall_disabled_option.patch
++++ /dev/null
+@@ -1,37 +0,0 @@
+-From 7b031dd95fab3afdaeb8dd3f10ebe9b206b4dfd2 Mon Sep 17 00:00:00 2001
+-From: ratchaya <quic_ratchaya@quicinc.com>
+-Date: Wed, 23 Aug 2023 23:16:04 +0530
+-Subject: [PATCH] firewall4: Add firewall disabled option in config
+-
+-Add disabled option to help while transfering file
+-using TFTP, avoiding firewall restart by network restart.
+-
+-Change-Id: I6207f16309221e5b30b4c6895e73bfaff610a64c
+-Signed-off-by: ratchaya <quic_ratchaya@quicinc.com>
+----
+-
+-Index: firewall4-2023-03-23-04a06bd7/root/etc/config/firewall
+-===================================================================
+---- firewall4-2023-03-23-04a06bd7.orig/root/etc/config/firewall
+-+++ firewall4-2023-03-23-04a06bd7/root/etc/config/firewall
+-@@ -5,6 +5,7 @@ config defaults
+- 	option forward		REJECT
+- # Uncomment this line to disable ipv6 rules
+- #	option disable_ipv6	1
+-+	option disabled         0
+- 
+- config zone
+- 	option name		lan
+-Index: firewall4-2023-03-23-04a06bd7/root/sbin/fw4
+-===================================================================
+---- firewall4-2023-03-23-04a06bd7.orig/root/sbin/fw4
+-+++ firewall4-2023-03-23-04a06bd7/root/sbin/fw4
+-@@ -17,6 +17,8 @@ die() {
+- }
+- 
+- start() {
+-+	disabled=$(uci get firewall.@defaults[0].disabled)
+-+	[ "$disabled" -eq 1 ] && return 0
+- 	{
+- 		flock -x 1000
+- 
+-- 
+2.34.1
+

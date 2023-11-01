@@ -1,0 +1,23 @@
+From 2304d58393c01caeae218e10aa54d61379c02a32 Mon Sep 17 00:00:00 2001
+From: ratchaya <quic_ratchaya@quicinc.com>
+Date: Wed, 11 Oct 2023 17:03:41 +0530
+Subject: [PATCH] feeds.conf: Add bluetopia to feeds
+
+Change-Id: If07f9f5b8b13c9fe7c61b8d96042492da16eade7
+Signed-off-by: ratchaya <quic_ratchaya@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index fb15914c47a8..69feb1ea339c 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -26,3 +26,4 @@ src-link wlan_hostapd ../qca/feeds/wlan-hostapd
+ src-link wlan_iw ../qca/feeds/wlan-iw
+ src-link sigma_dut_open ../qca/feeds/sigma-dut-open
+ src-link control_app_open ../qca/feeds/control-app-open
++src-link bluetopia ../qca/feeds/bluetopia
+-- 
+2.34.1
+

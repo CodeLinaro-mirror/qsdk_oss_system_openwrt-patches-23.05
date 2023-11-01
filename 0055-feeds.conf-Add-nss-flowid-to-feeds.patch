@@ -1,0 +1,26 @@
+From e019e8f9dcf7d60cf9515ee94c5ac025fedeaa10 Mon Sep 17 00:00:00 2001
+From: John Sanli <quic_jsanli@quicinc.com>
+Date: Wed, 27 Sep 2023 07:45:45 -0700
+Subject: [PATCH] feeds.conf Add nss-flowid to feeds
+
+Change-Id: I6e506e735d2d3b27a2956480ebffbf6c5649be40
+Signed-off-by: John Sanli <quic_jsanli@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index b51297262b42..fb15914c47a8 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -6,6 +6,7 @@ src-link qcom_utils_internal ../qca/feeds/qcom-utils-internal
+ src-link platform_utils ../qca/feeds/platform_utils
+ src-link qca_platform_utils ../qca/feeds/qca-platform-utils
+ src-link networking ../qca/feeds/networking
++src-link nss_flowid ../qca/feeds/nss-flowid
+ src-link nss_prop ../qca/feeds/nss-prop
+ src-link nss_host ../qca/feeds/nss-host
+ src-link ssdk ../qca/feeds/ssdk
+-- 
+2.34.1
+

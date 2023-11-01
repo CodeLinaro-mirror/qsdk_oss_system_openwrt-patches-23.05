@@ -1,0 +1,104 @@
+From 08f21eab55f4279939dd51363ed83775a2ba3a14 Mon Sep 17 00:00:00 2001
+From: Ken Zhu <guigenz@codeaurora.org>
+Date: Mon, 12 Mar 2018 11:22:26 -0700
+Subject: [PATCH] map: add draft03 support
+
+add tunipip6 RFC7597 draft03 version support
+
+Change-Id: Ia47f844c079792fcd13383f788484a8c9882d064
+Signed-off-by: Ken Zhu <guigenz@codeaurora.org>
+---
+ package/network/ipv6/map/files/map.sh  |  6 ++++--
+ package/network/ipv6/map/src/mapcalc.c | 10 ++++++++++
+ 2 files changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/package/network/ipv6/map/files/map.sh b/package/network/ipv6/map/files/map.sh
+index 5828449ff4fc..36c4015c2111 100755
+--- a/package/network/ipv6/map/files/map.sh
++++ b/package/network/ipv6/map/files/map.sh
+@@ -27,7 +27,7 @@ proto_map_setup() {
+ 
+ 	local maptype type legacymap mtu ttl tunlink zone encaplimit
+ 	local rule ipaddr ip4prefixlen ip6prefix ip6prefixlen peeraddr ealen psidlen psid offset mode fmr
+-	json_get_vars maptype type legacymap mtu ttl tunlink zone fmr mode encaplimit
++	json_get_vars maptype type legacymap mtu ttl tunlink zone fmr mode encaplimit draft03
+ 	json_get_vars ipaddr ip4prefixlen ip6prefix ip6prefixlen peeraddr ealen psidlen psid offset
+ 
+ 	json_get_values rule rule
+@@ -52,7 +52,7 @@ proto_map_setup() {
+ 		if [ "$maptype" = "map-t" ]; then
+ 			rule="$rule,dmr=$peeraddr"
+ 		else
+-			rule="$rule,br=$peeraddr"
++			rule="$rule,br=$peeraddr,draft03=${draft03:0}"
+ 			[ $fmr = 1 ] && rule="$rule,fmr=1"
+ 		fi
+ 	fi
+@@ -83,6 +83,7 @@ proto_map_setup() {
+ 		json_add_string mode ipip6
+ 		json_add_int mtu "${mtu:-1280}"
+ 		json_add_int ttl "${ttl:-64}"
++		json_add_int draft03 "${draft03:0}"
+ 		if [ "$mode" = br ]; then
+ 			json_add_string remote $(eval "echo \$RULE_${k}_IPV6ADDR")
+ 			json_add_string local $(eval "echo \$RULE_${k}_BR")
+@@ -264,6 +265,7 @@ proto_map_init_config() {
+ 	proto_config_add_string "encaplimit"
+ 	proto_config_add_string "mode"
+ 	proto_config_add_int "fmr"
++	proto_config_add_int "draft03"
+ }
+ 
+ [ -n "$INCLUDE_ONLY" ] || {
+diff --git a/package/network/ipv6/map/src/mapcalc.c b/package/network/ipv6/map/src/mapcalc.c
+index b66bbf43dd75..2b43db198ce0 100644
+--- a/package/network/ipv6/map/src/mapcalc.c
++++ b/package/network/ipv6/map/src/mapcalc.c
+@@ -165,6 +165,7 @@ enum {
+ 	OPT_DMR,
+ 	OPT_PD,
+ 	OPT_PDLEN,
++	OPT_DRAFT03,
+ 	OPT_MAX
+ };
+ 
+@@ -183,6 +184,7 @@ static char *const token[] = {
+ 	[OPT_DMR] = "dmr",
+ 	[OPT_PD] = "pd",
+ 	[OPT_PDLEN] = "pdlen",
++	[OPT_DRAFT03] = "draft03",
+ 	[OPT_MAX] = NULL
+ };
+ 
+@@ -227,6 +229,7 @@ int main(int argc, char *argv[])
+ 		int offset = -1;
+ 		int psidlen = -1;
+ 		int psid = -1;
++		int draft03 = 0;
+ 		uint16_t psid16 = 0;
+ 		const char *dmr = NULL;
+ 		const char *br = NULL;
+@@ -267,6 +270,8 @@ int main(int argc, char *argv[])
+ 				dmr = value;
+ 			} else if (idx == OPT_BR) {
+ 				br = value;
++			} else if (idx == OPT_DRAFT03 && (intval = strtoul(value, NULL, 0)) <= 65535 && !errno) {
++				draft03=intval;
+ 			} else {
+ 				if (idx == -1 || idx >= OPT_MAX)
+ 					fprintf(stderr, "Skipped invalid option: %s\n", value);
+@@ -358,6 +363,11 @@ int main(int argc, char *argv[])
+ 			memcpy(&ipv6addr.s6_addr[v4offset], &ipv4addr, 4);
+ 			memcpy(&ipv6addr.s6_addr[v4offset + 4], &psid16, 2);
+ 			bmemcpy(&ipv6addr, &pd, (totsize >= pdlen) ? pdlen : totsize);
++
++			if (draft03) {
++				memmove(&ipv6addr.s6_addr[9], &ipv6addr.s6_addr[10], 6);
++				ipv6addr.s6_addr[15] = 0;
++			}
+ 		}
+ 
+ 		++rulecnt;
+-- 
+2.34.1
+

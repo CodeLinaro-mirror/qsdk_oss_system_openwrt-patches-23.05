@@ -1,0 +1,97 @@
+From 900ffda9d8f13c17f76fd8e54b3cd5ce6ca00c62 Mon Sep 17 00:00:00 2001
+From: Atchaya R <quic_ratchaya@quicinc.com>
+Date: Thu, 17 Aug 2023 12:26:17 +0530
+Subject: [PATCH] kernel: changes to support linux-5.4 ko file
+
+Change-Id: I6dabb3036e7415c4b3036a9174fdc1d8692a765a
+Signed-off-by: Atchaya R <quic_ratchaya@quicinc.com>
+---
+ package/kernel/linux/modules/block.mk      | 4 ++--
+ package/kernel/linux/modules/crypto.mk     | 2 +-
+ package/kernel/linux/modules/netsupport.mk | 3 ++-
+ package/kernel/linux/modules/other.mk      | 3 ++-
+ package/kernel/nat46/Makefile              | 8 +++++++-
+ 5 files changed, 14 insertions(+), 6 deletions(-)
+
+diff --git a/package/kernel/linux/modules/block.mk b/package/kernel/linux/modules/block.mk
+index bdf84e8ae29b..6789bdb8a35d 100644
+--- a/package/kernel/linux/modules/block.mk
++++ b/package/kernel/linux/modules/block.mk
+@@ -521,11 +521,11 @@ define KernelPackage/scsi-core
+   TITLE:=SCSI device support
+   KCONFIG:= \
+ 	CONFIG_SCSI \
+-	CONFIG_SCSI_COMMON \
++	CONFIG_SCSI_COMMON@ge5.15 \
+ 	CONFIG_BLK_DEV_SD
+   FILES:= \
+ 	$(LINUX_DIR)/drivers/scsi/scsi_mod.ko \
+-	$(LINUX_DIR)/drivers/scsi/scsi_common.ko \
++	$(LINUX_DIR)/drivers/scsi/scsi_common.ko@gt5.15 \
+ 	$(LINUX_DIR)/drivers/scsi/sd_mod.ko
+   AUTOLOAD:=$(call AutoLoad,40,scsi_mod scsi_common sd_mod,1)
+ endef
+diff --git a/package/kernel/linux/modules/crypto.mk b/package/kernel/linux/modules/crypto.mk
+index 248b4d68f9e1..26ad835a9a24 100644
+--- a/package/kernel/linux/modules/crypto.mk
++++ b/package/kernel/linux/modules/crypto.mk
+@@ -42,7 +42,7 @@ define KernelPackage/crypto-aead
+ 	CONFIG_CRYPTO_AEAD2
+   FILES:= \
+ 	  $(LINUX_DIR)/crypto/aead.ko \
+-	  $(LINUX_DIR)/crypto/geniv.ko
++	  $(LINUX_DIR)/crypto/geniv.ko@ge5.10
+   AUTOLOAD:=$(call AutoLoad,09,aead,1)
+   $(call AddDepends/crypto, +kmod-crypto-null)
+ endef
+diff --git a/package/kernel/linux/modules/netsupport.mk b/package/kernel/linux/modules/netsupport.mk
+index 88ef9b848310..8b74c1db182e 100644
+--- a/package/kernel/linux/modules/netsupport.mk
++++ b/package/kernel/linux/modules/netsupport.mk
+@@ -91,7 +91,8 @@ define KernelPackage/vxlan
+ 	+kmod-udptunnel4 \
+ 	+IPV6:kmod-udptunnel6
+   KCONFIG:=CONFIG_VXLAN
+-  FILES:=$(LINUX_DIR)/drivers/net/vxlan/vxlan.ko
++  FILES:=$(LINUX_DIR)/drivers/net/vxlan.ko@lt5.18 \
++	 $(LINUX_DIR)/drivers/net/vxlan/vxlan.ko@ge5.18
+   AUTOLOAD:=$(call AutoLoad,13,vxlan)
+ endef
+ 
+diff --git a/package/kernel/linux/modules/other.mk b/package/kernel/linux/modules/other.mk
+index cd827725bd53..7e712853e64b 100644
+--- a/package/kernel/linux/modules/other.mk
++++ b/package/kernel/linux/modules/other.mk
+@@ -1233,7 +1233,8 @@ define KernelPackage/keys-trusted
+   TITLE:=TPM trusted keys on kernel keyring
+   DEPENDS:=@KERNEL_KEYS +kmod-crypto-hash +kmod-crypto-hmac +kmod-crypto-sha1 +kmod-tpm
+   KCONFIG:=CONFIG_TRUSTED_KEYS
+-  FILES:= $(LINUX_DIR)/security/keys/trusted-keys/trusted.ko
++  FILES:= $(LINUX_DIR)/security/keys/trusted.ko@lt5.10 \
++	  $(LINUX_DIR)/security/keys/trusted-keys/trusted.ko@ge5.10
+   AUTOLOAD:=$(call AutoLoad,01,trusted-keys,1)
+ endef
+ 
+diff --git a/package/kernel/nat46/Makefile b/package/kernel/nat46/Makefile
+index 5e5efbe101a7..cd028b7e6af9 100644
+--- a/package/kernel/nat46/Makefile
++++ b/package/kernel/nat46/Makefile
+@@ -28,8 +28,14 @@ include $(INCLUDE_DIR)/kernel-defaults.mk
+ define Build/Compile
+ 	$(KERNEL_MAKE) M="$(PKG_BUILD_DIR)/nat46/modules" \
+ 		MODFLAGS="-DMODULE -mlong-calls" \
+-		EXTRA_CFLAGS="-DNAT46_VERSION=\\\"$(PKG_SOURCE_VERSION)\\\"" \
++		EXTRA_CFLAGS="-DNAT46_VERSION=\\\"$(PKG_SOURCE_VERSION)\\\" -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types" \
+ 		modules
++		cp $(PKG_BUILD_DIR)/nat46/modules/Module.symvers $(PKG_BUILD_DIR)/Module.symvers
++endef
++
++define Build/InstallDev
++	mkdir -p -m 0777 $(STAGING_DIR)/usr/include/nat46
++	$(CP) $(PKG_BUILD_DIR)/nat46/modules/*.h  $(STAGING_DIR)/usr/include/nat46/
+ endef
+ 
+ $(eval $(call KernelPackage,nat46))
+-- 
+2.34.1
+

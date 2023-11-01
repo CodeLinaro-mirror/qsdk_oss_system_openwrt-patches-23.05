@@ -1,0 +1,44 @@
+From e36835a49922724691a2194b35834b5843eecdc2 Mon Sep 17 00:00:00 2001
+From: Zhu Ken <guigenz@codeaurora.org>
+Date: Fri, 18 Aug 2017 11:33:24 -0700
+Subject: [PATCH] map: fixes the compatible issue of musl c library
+
+getsubopt return value with equal sign in the musl
+c library, which is different from ublic c library
+
+Change-Id: I1df01ce3174602cfc2c70d087729bab26c52fa58
+Signed-off-by: Zhu Ken <guigenz@codeaurora.org>
+---
+ package/network/ipv6/map/files/map.sh  | 2 +-
+ package/network/ipv6/map/src/mapcalc.c | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/package/network/ipv6/map/files/map.sh b/package/network/ipv6/map/files/map.sh
+index 652c3065e3da..f2ea7fe06b53 100755
+--- a/package/network/ipv6/map/files/map.sh
++++ b/package/network/ipv6/map/files/map.sh
+@@ -51,7 +51,7 @@ proto_map_setup() {
+ 		if [ "$maptype" = "map-t" ]; then
+ 			rule="$rule,dmr=$peeraddr"
+ 		else
+-			rule="$rule,br=$peeraddr"
++			rule="$rule,br=$peeraddr,fmr=1"
+ 		fi
+ 	fi
+ 
+diff --git a/package/network/ipv6/map/src/mapcalc.c b/package/network/ipv6/map/src/mapcalc.c
+index 66610c4279dd..aea81f8cc41a 100644
+--- a/package/network/ipv6/map/src/mapcalc.c
++++ b/package/network/ipv6/map/src/mapcalc.c
+@@ -235,6 +235,8 @@ int main(int argc, char *argv[])
+ 			int idx = getsubopt(&rule, token, &value);
+ 			errno = 0;
+ 
++			if (*value == '=')
++				value++;
+ 			if (idx == OPT_TYPE) {
+ 				lw4o6 = (value && !strcmp(value, "lw4o6"));
+ 			} else if (idx == OPT_FMR) {
+-- 
+2.34.1
+
