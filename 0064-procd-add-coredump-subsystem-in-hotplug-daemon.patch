@@ -1,0 +1,31 @@
+From 0840396626f6b20a15c9a514183d481e38399be3 Mon Sep 17 00:00:00 2001
+From: Madhurya Kandamuru <quic_madhurya@quicinc.com>
+Date: Wed, 11 Oct 2023 16:21:29 +0530
+Subject: [PATCH] procd: add coredump subsystem in hotplug daemon
+
+Change-Id: I33544f75060eb717a848c33fecfb271ca3863e38
+Signed-off-by: Madhurya Kandamuru <quic_madhurya@quicinc.com>
+---
+ package/system/procd/files/hotplug.json | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/package/system/procd/files/hotplug.json b/package/system/procd/files/hotplug.json
+index b930b307a4..5816229abb 100644
+--- a/package/system/procd/files/hotplug.json
++++ b/package/system/procd/files/hotplug.json
+@@ -71,6 +71,12 @@
+ 		],
+ 		[ "button", "/etc/rc.button/%BUTTON%" ]
+ 	],
++	[ "if",
++		[ "eq", "SUBSYSTEM",
++			[ "devcoredump", "minidump" ]
++		],
++		[ "exec", "/sbin/hotplug-call", "%SUBSYSTEM%" ]
++	],
+ 	[ "if",
+ 		[ "and",
+ 			[ "eq", "SUBSYSTEM", "usb-serial" ],
+-- 
+2.34.1
+

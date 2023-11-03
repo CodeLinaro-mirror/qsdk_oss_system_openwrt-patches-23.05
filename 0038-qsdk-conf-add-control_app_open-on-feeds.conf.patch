@@ -1,0 +1,23 @@
+From d0f22cd1bf6991804000150e2cf8906f8831f5c1 Mon Sep 17 00:00:00 2001
+From: Aditya Kumar Singh <quic_adisi@quicinc.com>
+Date: Fri, 1 Sep 2023 14:37:16 +0530
+Subject: [PATCH] [qsdk:conf] add control_app_open on feeds.conf
+
+Change-Id: Ib6c26ce9b73d7b196b6f28163c836b5fed60fc75
+Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index c5d7daeb76..25855e3e21 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -24,3 +24,4 @@ src-link wlan_open ../qca/feeds/wlan-open
+ src-link wlan_hostapd ../qca/feeds/wlan-hostapd
+ src-link wlan_iw ../qca/feeds/wlan-iw
+ src-link sigma_dut_open ../qca/feeds/sigma-dut-open
++src-link control_app_open ../qca/feeds/control-app-open
+-- 
+2.17.1
+
