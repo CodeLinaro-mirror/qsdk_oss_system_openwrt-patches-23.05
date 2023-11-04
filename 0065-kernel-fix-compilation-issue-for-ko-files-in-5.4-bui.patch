@@ -1,0 +1,43 @@
+From 3e009c1c368611f81bb603a4b1db1f2846140657 Mon Sep 17 00:00:00 2001
+From: ratchaya <quic_ratchaya@quicinc.com>
+Date: Fri, 27 Oct 2023 12:14:22 +0530
+Subject: [PATCH] kernel: fix compilation issue for ko files in 5.4 builds
+
+Change-Id: I7f21a7c71ea5adef7582e32a406e0fe640cfc0ba
+Signed-off-by: ratchaya <quic_ratchaya@quicinc.com>
+---
+ package/kernel/linux/modules/crypto.mk | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/package/kernel/linux/modules/crypto.mk b/package/kernel/linux/modules/crypto.mk
+index 26ad835a9a24..a9b837176dd7 100644
+--- a/package/kernel/linux/modules/crypto.mk
++++ b/package/kernel/linux/modules/crypto.mk
+@@ -871,7 +871,7 @@ define KernelPackage/crypto-sha1
+ endef
+ 
+ define KernelPackage/crypto-sha1/arm
+-  FILES+=$(LINUX_DIR)/arch/arm/crypto/sha1-arm.ko
++  FILES+=$(LINUX_DIR)/arch/arm/crypto/sha1-arm.ko@ge6.1
+   AUTOLOAD+=$(call AutoLoad,09,sha1-arm)
+ endef
+ 
+@@ -960,13 +960,13 @@ define KernelPackage/crypto-sha512
+ 	CONFIG_CRYPTO_SHA512_ARM \
+ 	CONFIG_CRYPTO_SHA512_OCTEON \
+ 	CONFIG_CRYPTO_SHA512_SSSE3
+-  FILES:=$(LINUX_DIR)/crypto/sha512_generic.ko
++  FILES:=$(LINUX_DIR)/crypto/sha512_generic.ko@ge6.1
+   AUTOLOAD:=$(call AutoLoad,09,sha512_generic)
+   $(call AddDepends/crypto)
+ endef
+ 
+ define KernelPackage/crypto-sha512/arm
+-  FILES+=$(LINUX_DIR)/arch/arm/crypto/sha512-arm.ko
++  FILES+=$(LINUX_DIR)/arch/arm/crypto/sha512-arm.ko@ge6.1
+   AUTOLOAD+=$(call AutoLoad,09,sha512-arm)
+ endef
+ 
+-- 
+2.34.1
+
