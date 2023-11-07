@@ -28,7 +28,7 @@ index bf75d69f09..9434560650 100755
  HASH=sha1
 +CONFIG_ID="1";
 +COMPRESS="none";
-+CONFIG="config@1"
++CONFIG="config${REFERENCE_CHAR}1"
  LOADABLES=
  DTOVERLAY=
  DTADDR=
@@ -131,10 +131,10 @@ index bf75d69f09..9434560650 100755
 +			${DTADDR:+load = <${DTADDR}>;}
 +			arch = \"${ARCH}\";
 +			$COMPRESSION_DATA_FIELD
-+			hash@1 {
++			hash${REFERENCE_CHAR}1 {
 +				algo = \"crc32\";
 +			};
-+			hash@2 {
++			hash${REFERENCE_CHAR}2 {
 +				algo = \"${HASH}\";
 +			};
 +		};
