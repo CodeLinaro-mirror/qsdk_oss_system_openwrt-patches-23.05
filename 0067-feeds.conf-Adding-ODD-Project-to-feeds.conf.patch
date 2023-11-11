@@ -1,0 +1,23 @@
+From f26fa777c58ea864c41714740dea89c642efad99 Mon Sep 17 00:00:00 2001
+From: Naveen S <quic_naves@quicinc.com>
+Date: Wed, 8 Nov 2023 20:57:37 +0530
+Subject: [PATCH] feeds.conf: Adding ODD Project to feeds.conf.
+
+Change-Id: Icbe11fe32d061a85248961a76fe2616b8c6ea6b6
+Signed-off-by: Naveen S <quic_naves@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 8265d6f5d4e8..758633c681a6 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -28,3 +28,4 @@ src-link wlan_iw ../qca/feeds/wlan-iw
+ src-link sigma_dut_open ../qca/feeds/sigma-dut-open
+ src-link control_app_open ../qca/feeds/control-app-open
+ src-link bluetopia ../qca/feeds/bluetopia
++src-link odd ../qca/feeds/odd
+-- 
+2.34.1
+
