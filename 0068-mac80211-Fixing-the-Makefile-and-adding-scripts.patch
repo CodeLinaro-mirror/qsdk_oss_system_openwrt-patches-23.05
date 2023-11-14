@@ -1,0 +1,131 @@
+From 1873a7e95708ff386e20e1917a4961f69802ee41 Mon Sep 17 00:00:00 2001
+From: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+Date: Sat, 11 Nov 2023 21:59:30 +0530
+Subject: [PATCH] mac80211: Fixing the Makefile and adding scripts
+
+Fixing the Makefile in mac80211 for building the ath modules and adding
+new path for fetching the script files from new directory.
+
+Change-Id: I8706dcc45c135904807b0b4d2eb60db8a65028e0
+Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+---
+ package/kernel/mac80211/Makefile | 35 +++++++++++++++++++++++++-------
+ package/kernel/mac80211/ath.mk   | 18 +++++++++++-----
+ 2 files changed, 41 insertions(+), 12 deletions(-)
+
+diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
+index d0a6032110ba..e88e1a17f887 100644
+--- a/package/kernel/mac80211/Makefile
++++ b/package/kernel/mac80211/Makefile
+@@ -138,9 +138,12 @@ define KernelPackage/mac80211
+ 	+kmod-qca-nss-ppe \
+ 	+kmod-qca-nss-ppe-vp \
+ 	+kmod-qca-nss-ppe-ds \
+-	+kmod-bonding \
+-	+kmod-qca-nss-ecm \
+-	+kmod-qca-nss-drv
++	+kmod-bonding
++  PKG_BUILD_DEPENDS+= PACKAGE_kmod-qca-nss-drv:kmod-qca-nss-drv
++  PKG_BUILD_DEPENDS+= PACKAGE_kmod-qca-nss-ppe:kmod-qca-nss-ppe
++  PKG_BUILD_DEPENDS+= PACKAGE_kmod-qca-nss-ppe-vp:kmod-qca-nss-ppe-vp
++  PKG_BUILD_DEPENDS+= PACKAGE_kmod-qca-nss-ppe-ds:kmod-qca-nss-ppe-ds
++  PKG_BUILD_DEPENDS+= PACKAGE_kmod-bonding:kmod-bonding
+   KCONFIG:=\
+ 	CONFIG_AVERAGE=y
+   FILES:= $(PKG_BUILD_DIR)/net/mac80211/mac80211.ko
+@@ -521,13 +524,31 @@ define Build/InstallDev
+ 	rm -f $(1)/usr/include/mac80211-backport/linux/module.h
+ endef
+ 
++EXTERNAL_FILE_DIR:=$(TOPDIR)/openwrt-patches/package/kernel/mac80211
+ 
+ define KernelPackage/cfg80211/install
++	$(INSTALL_DIR) $(1)/lib/wifi $(1)/etc/hotplug.d/ieee80211
++	$(INSTALL_DIR) $(1)/lib/wifi $(1)/etc/hotplug.d/devcoredump
+ 	$(INSTALL_DIR) $(1)/lib/wifi $(1)/lib/netifd/wireless
+-	$(INSTALL_DATA) ./files/lib/wifi/mac80211.sh $(1)/lib/wifi
+-	$(INSTALL_BIN) ./files/lib/netifd/wireless/mac80211.sh $(1)/lib/netifd/wireless
+-	$(INSTALL_DIR) $(1)/etc/hotplug.d/ieee80211
+-	$(INSTALL_DATA) ./files/mac80211.hotplug $(1)/etc/hotplug.d/ieee80211/10-wifi-detect
++	$(INSTALL_DIR) $(1)/lib/wifi/sawf
++	$(INSTALL_DIR) $(1)/lib/wifi/sawf/telemetry
++	$(INSTALL_DIR) $(1)/etc/init.d
++	$(INSTALL_DIR) $(STAGING_DIR)/usr/include/
++	$(CP) $(PKG_BUILD_DIR)/include/ath/ath_sawf.h $(STAGING_DIR)/usr/include
++	$(INSTALL_DATA) $(EXTERNAL_FILE_DIR)/files/lib/wifi/mac80211.sh $(1)/lib/wifi
++	$(INSTALL_DATA) $(EXTERNAL_FILE_DIR)/files/lib/wifi/def_service_classes.json $(1)/lib/wifi/sawf/
++	$(INSTALL_DATA) $(EXTERNAL_FILE_DIR)/files/lib/wifi/service_classes.json $(1)/lib/wifi/sawf/
++	$(INSTALL_DATA) $(EXTERNAL_FILE_DIR)/files/lib/wifi/telemetry/config.json $(1)/lib/wifi/sawf/telemetry/
++	$(INSTALL_DATA) $(EXTERNAL_FILE_DIR)/files/lib/wifi/telemetry/sla.json $(1)/lib/wifi/sawf/telemetry/
++	$(INSTALL_DATA) $(EXTERNAL_FILE_DIR)/files/lib/wifi/telemetry/sla_detect.json $(1)/lib/wifi/sawf/telemetry/
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/lib/netifd-wlan/wireless/mac80211.sh $(1)/lib/netifd/wireless
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/lib/performance.sh $(1)/lib
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/lib/smp_affinity_settings.sh $(1)/lib
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/lib/boost_performance.sh $(1)/lib
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/lib/ds_enable.sh $(1)/lib
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/lib/apsta_mode.sh $(1)/lib
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/coredump.sh $(1)/etc/hotplug.d/devcoredump
++	$(INSTALL_BIN) $(EXTERNAL_FILE_DIR)/files/lib/wifi-config.sh $(1)/etc/hotplug.d/ieee80211/01-wifi-detect
+ endef
+ 
+ $(eval $(foreach drv,$(PKG_DRIVERS),$(call KernelPackage,$(drv))))
+diff --git a/package/kernel/mac80211/ath.mk b/package/kernel/mac80211/ath.mk
+index 8c6b16ce54cc..24ba5d0e0d31 100644
+--- a/package/kernel/mac80211/ath.mk
++++ b/package/kernel/mac80211/ath.mk
+@@ -25,6 +25,8 @@ ifdef CONFIG_PACKAGE_MAC80211_DEBUGFS
+ 	ATH11K_PKTLOG \
+ 	ATH11K_CFR \
+ 	ATH11K_SMART_ANT_ALG \
++	ATH12K_DEBUGFS \
++	ATH12K_PKTLOG \
+ 	CARL9170_DEBUGFS \
+ 	ATH5K_DEBUG \
+ 	ATH6KL_DEBUG \
+@@ -43,7 +45,7 @@ ifdef CONFIG_PACKAGE_MAC80211_TRACING
+ endif
+ 
+ config-$(call config_package,ath) += ATH_CARDS ATH_COMMON
+-config-$(CONFIG_PACKAGE_ATH_DEBUG) += ATH_DEBUG ATH10K_DEBUG ATH11K_DEBUG ATH12K_DEBUG ATH12K_DEBUGFS ATH12K_PKTLOG ATH9K_STATION_STATISTICS
++config-$(CONFIG_PACKAGE_ATH_DEBUG) += ATH_DEBUG ATH10K_DEBUG ATH11K_DEBUG ATH12K_DEBUG
+ config-$(CONFIG_PACKAGE_ATH_DFS) += ATH9K_DFS_CERTIFIED ATH10K_DFS_CERTIFIED
+ config-$(CONFIG_PACKAGE_ATH_SPECTRAL) += ATH9K_COMMON_SPECTRAL ATH10K_SPECTRAL ATH11K_SPECTRAL
+ config-$(CONFIG_PACKAGE_ATH_DYNACK) += ATH9K_DYNACK
+@@ -72,6 +74,7 @@ config-$(call config_package,ath11k) += ATH11K ATH11K_AHB ATH11K_PCI
+ config-$(call config_package,ath12k) += ATH12K
+ 
+ config-$(CONFIG_PACKAGE_kmod-ath12k) += ATH12K_SPECTRAL
++config-$(CONFIG_PACKAGE_ATH12K_SAWF) += ATH12K_SAWF
+ ifeq ($(CONFIG_KERNEL_IPQ_MEM_PROFILE),512)
+ config-y += ATH12K_MEM_PROFILE_512M
+ endif
+@@ -92,10 +95,6 @@ config-$(call config_package,ar5523) += AR5523
+ 
+ config-$(call config_package,wil6210) += WIL6210
+ 
+-ifneq "6.1.31" "$(word 1, $(sort 6.1.31 $(LINUX_VERSION)))"
+-config-$(CONFIG_PACKAGE_ATH12K_SAWF) += ATH12K_SAWF
+-endif
+-
+ define KernelPackage/ath/config
+   if PACKAGE_kmod-ath
+ 	config ATH_USER_REGD
+@@ -352,6 +351,15 @@ This module adds support for Qualcomm Technologies 802.11ax family of
+ chipsets.
+ endef
+ 
++define KernelPackage/ath12k/config
++	config PACKAGE_ATH12K_SAWF
++		bool "SAWF and Telemetry support in ATH12K"
++		default y
++		help
++			This option enables support for SAWF and Telemetry
++			in ATH12K.
++endef
++
+ define KernelPackage/ath11k-ahb
+   $(call KernelPackage/mac80211/Default)
+   TITLE:=Qualcomm 802.11ax AHB wireless chipset support
+-- 
+2.34.1
+
