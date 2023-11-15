@@ -1,0 +1,106 @@
+From 322cafb8a4fb0e15111094db95b95844d36e6550 Mon Sep 17 00:00:00 2001
+From: Madhavan Ganesan <quic_madhgane@quicinc.com>
+Date: Mon, 23 May 2022 12:17:42 +0530
+Subject: [PATCH] openwrt : Add a new option and new function for wifi_updown
+
+Add a new option which will call the new function to vap down
+and vap up for individual radios
+This new function will be called after the mission mode of
+each radios by using device WDT event.
+
+Change-Id: Ic42a4137158a7c97640d3ff6c6f213bb53b48767
+Signed-off-by: Madhavan Ganesan <quic_madhgane@quicinc.com>
+---
+ package/base-files/files/sbin/wifi            | 23 ++++++++++---------
+ .../config/netifd/files/etc/init.d/network    |  2 +-
+ 2 files changed, 13 insertions(+), 12 deletions(-)
+
+diff --git a/package/base-files/files/sbin/wifi b/package/base-files/files/sbin/wifi
+index 146f10161e1d..59bc936f06a6 100755
+--- a/package/base-files/files/sbin/wifi
++++ b/package/base-files/files/sbin/wifi
+@@ -127,7 +127,7 @@ wifi_fixup_hwmode() {
+ _wifi_updown() {
+ 	for driver in ${DRIVERS}; do (
+ 		if eval "type pre_${driver}" 2>/dev/null >/dev/null; then
+-			eval "pre_${driver}" ${1}
++			eval "pre_${driver} ${1} '$2' '$3' '$4' '$5'"
+ 		fi
+ 	); done
+ 
+@@ -177,14 +177,14 @@ wifi_recover() {
+ }
+ 
+ wifi_reload_legacy() {
+-	_wifi_updown "disable" "$1"
++	_wifi_updown "disable" "$1" "$2" "$3" "$4"
+ 	scan_wifi
+-	_wifi_updown "enable" "$1"
++	_wifi_updown "enable" "$1" "$2" "$3" "$4"
+ }
+ 
+ wifi_reload() {
+ 	ubus call network reload
+-	wifi_reload_legacy
++	wifi_reload_legacy "" "$2"
+ }
+ 
+ wifi_detect_notice() {
+@@ -198,7 +198,7 @@ wifi_config() {
+ 
+ 	for driver in $DRIVERS; do (
+ 		if eval "type detect_$driver" 2>/dev/null >/dev/null; then
+-			eval "detect_$driver" || echo "$driver: Detect failed" >&2
++			eval "detect_$driver" "$1" || echo "$driver: Detect failed" >&2
+ 		else
+ 			echo "$driver: Hardware detection not supported" >&2
+ 		fi
+@@ -220,12 +220,12 @@ wifi_load() {
+ 	wifi_unload
+ 	for driver in ${1:-$DRIVERS}; do (
+ 		if eval "type load_$driver" 2>/dev/null >/dev/null; then
+-			eval "load_$driver" || echo "$driver: load failed" >&2
++			eval "load_$driver" "$2" || echo "$driver: load failed" >&2
+ 		else
+ 			echo "$driver: wifi load not supported" >&2
+ 		fi
+ 	); done
+-	_wifi_updown "enable" "$1"
++	_wifi_updown "enable" "$1" "$2"
+ }
+ 
+ start_net() {(
+@@ -321,12 +321,13 @@ fi
+ case "$1" in
+ 	down) wifi_updown "disable" "$2" "$3";;
+ 	detect) wifi_detect_notice ;;
+-	config) wifi_config ;;
++	config) wifi_config "$2";;
+ 	status) ubus_wifi_cmd "status" "$2";;
+ 	isup) wifi_isup "$2"; exit $?;;
+-	reload) wifi_reload "$2";;
+-	reload_legacy) wifi_reload_legacy "$2";;
+-	load) wifi_load "$2";;
++	reload) wifi_reload "$2" "wifi_reload";;
++	reload_legacy) wifi_reload_legacy "$2" "" "$1" "$3";;
++	event_reload_legacy) event_wifi_updown "enable" "$2";;
++	load) wifi_load "$2" "wifi_load";;
+ 	unload) wifi_unload "$2";;
+ 	recover) wifi_recover "$2";;
+ 	mlo) mlo "$@";;
+diff --git a/package/network/config/netifd/files/etc/init.d/network b/package/network/config/netifd/files/etc/init.d/network
+index 04eaca780893..564a4ec4b619 100755
+--- a/package/network/config/netifd/files/etc/init.d/network
++++ b/package/network/config/netifd/files/etc/init.d/network
+@@ -31,7 +31,7 @@ reload_service() {
+ 
+ 	init_switch
+ 	ubus call network reload || rv=1
+-	/sbin/wifi reload_legacy
++	/sbin/wifi reload_legacy "" "network_reload_legacy"
+ 	return $rv
+ }
+ 
+-- 
+2.34.1
+
