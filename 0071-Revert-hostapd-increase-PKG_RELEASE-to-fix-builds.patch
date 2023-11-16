@@ -1,0 +1,30 @@
+From 0de4424c416172b8362a84c0fabb8d0be34e8664 Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 09:59:36 +0530
+Subject: [PATCH] Revert "hostapd: increase PKG_RELEASE to fix builds"
+
+This reverts commit 7fe85ce1f2d53384561517bd0c8818d3b2ea43fc.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: I00932aa9d869bae828581d66a94fa952b09be986
+---
+ package/network/services/hostapd/Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index 64048a963a48..5537500313e9 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -5,7 +5,7 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=hostapd
+-PKG_RELEASE:=4
++PKG_RELEASE:=3
+ 
+ PKG_SOURCE_URL:=http://w1.fi/hostap.git
+ PKG_SOURCE_PROTO:=git
+-- 
+2.34.1
+

@@ -1,0 +1,31 @@
+From c9016bbb097f37e23e08bb2f0b2a8a886662cceb Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 10:19:00 +0530
+Subject: [PATCH] Revert "hostapd: fix mac address of interfaces created via
+ wdev.uc"
+
+This reverts commit 782341458c25edc4d4233bf70c950918380a0b97.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: Iefaba2a9dd3e9e044969f3e91cd224f24e122be2
+---
+ package/network/services/hostapd/files/wdev.uc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/wdev.uc b/package/network/services/hostapd/files/wdev.uc
+index cf438f7715fc..8a031b40b9ee 100644
+--- a/package/network/services/hostapd/files/wdev.uc
++++ b/package/network/services/hostapd/files/wdev.uc
+@@ -41,7 +41,7 @@ function iface_start(wdev)
+ 		wdev_config[key] = wdev[key];
+ 	if (!wdev_config.macaddr && wdev.mode != "monitor")
+ 		wdev_config.macaddr = phydev.macaddr_next();
+-	wdev_create(phy, ifname, wdev_config);
++	wdev_create(phy, ifname, wdev);
+ 	system([ "ip", "link", "set", "dev", ifname, "up" ]);
+ 	if (wdev.freq)
+ 		system(`iw dev ${ifname} set freq ${wdev.freq} ${wdev.htmode}`);
+-- 
+2.34.1
+

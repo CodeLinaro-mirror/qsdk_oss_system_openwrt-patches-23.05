@@ -1,0 +1,137 @@
+From 2b97c2cd9ac19073900929dfdcda2911241c3037 Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 10:21:41 +0530
+Subject: [PATCH] Revert "hostapd: use phy name for hostapd interfaces instead
+ of first-bss ifname"
+
+This reverts commit 09b9d732ec76a0cf0c80223f1c0b991139dd4e82.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: Ie143a3f754a1cc8371b78dae2e92ab797eb88307
+---
+ .../network/services/hostapd/files/hostapd.uc    | 16 +++++++---------
+ .../hostapd/patches/601-ucode_support.patch      | 10 ----------
+ .../hostapd/patches/991-Fix-OpenWrt-13156.patch  |  4 ++--
+ 3 files changed, 9 insertions(+), 21 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.uc b/package/network/services/hostapd/files/hostapd.uc
+index 5cddb9c268bb..ebf732bea51e 100644
+--- a/package/network/services/hostapd/files/hostapd.uc
++++ b/package/network/services/hostapd/files/hostapd.uc
+@@ -26,6 +26,7 @@ function iface_remove(cfg)
+ 	if (!cfg || !cfg.bss || !cfg.bss[0] || !cfg.bss[0].ifname)
+ 		return;
+ 
++	hostapd.remove_iface(cfg.bss[0].ifname);
+ 	for (let bss in cfg.bss)
+ 		wdev_remove(bss.ifname);
+ }
+@@ -94,14 +95,14 @@ function iface_add(phy, config, phy_status)
+ 	let config_inline = iface_gen_config(phy, config, !!phy_status);
+ 
+ 	let bss = config.bss[0];
+-	let ret = hostapd.add_iface(`bss_config=${phy}:${config_inline}`);
++	let ret = hostapd.add_iface(`bss_config=${bss.ifname}:${config_inline}`);
+ 	if (ret < 0)
+ 		return false;
+ 
+ 	if (!phy_status)
+ 		return true;
+ 
+-	let iface = hostapd.interfaces[phy];
++	let iface = hostapd.interfaces[bss.ifname];
+ 	if (!iface)
+ 		return false;
+ 
+@@ -126,7 +127,6 @@ function iface_restart(phydev, config, old_config)
+ {
+ 	let phy = phydev.name;
+ 
+-	hostapd.remove_iface(phy);
+ 	iface_remove(old_config);
+ 	iface_remove(config);
+ 
+@@ -267,13 +267,13 @@ function iface_reload_config(phydev, config, old_config)
+ 	if (!old_config.bss || !old_config.bss[0])
+ 		return false;
+ 
+-	let iface = hostapd.interfaces[phy];
++	let iface_name = old_config.bss[0].ifname;
++	let iface = hostapd.interfaces[iface_name];
+ 	if (!iface) {
+ 		hostapd.printf(`Could not find previous interface ${iface_name}`);
+ 		return false;
+ 	}
+ 
+-	let iface_name = old_config.bss[0].ifname;
+ 	let first_bss = hostapd.bss[iface_name];
+ 	if (!first_bss) {
+ 		hostapd.printf(`Could not find bss of previous interface ${iface_name}`);
+@@ -512,10 +512,8 @@ function iface_set_config(phy, config)
+ 
+ 	hostapd.data.config[phy] = config;
+ 
+-	if (!config) {
+-		hostapd.remove_iface(phy);
++	if (!config)
+ 		return iface_remove(old_config);
+-	}
+ 
+ 	let phydev = phy_open(phy);
+ 	if (!phydev) {
+@@ -669,7 +667,7 @@ let main_obj = {
+ 			if (!config || !config.bss || !config.bss[0] || !config.bss[0].ifname)
+ 				return 0;
+ 
+-			let iface = hostapd.interfaces[phy];
++			let iface = hostapd.interfaces[config.bss[0].ifname];
+ 			if (!iface)
+ 				return 0;
+ 
+diff --git a/package/network/services/hostapd/patches/601-ucode_support.patch b/package/network/services/hostapd/patches/601-ucode_support.patch
+index 858dc52a9882..c8bbfd43d833 100644
+--- a/package/network/services/hostapd/patches/601-ucode_support.patch
++++ b/package/network/services/hostapd/patches/601-ucode_support.patch
+@@ -142,16 +142,6 @@
+  {
+  	if (!hapd)
+  		return;
+-@@ -3491,7 +3495,8 @@ int hostapd_remove_iface(struct hapd_int
+- 		hapd_iface = interfaces->iface[i];
+- 		if (hapd_iface == NULL)
+- 			return -1;
+--		if (!os_strcmp(hapd_iface->conf->bss[0]->iface, buf)) {
+-+		if (!os_strcmp(hapd_iface->phy, buf) ||
+-+		    !os_strcmp(hapd_iface->conf->bss[0]->iface, buf)) {
+- 			wpa_printf(MSG_INFO, "Remove interface '%s'", buf);
+- 			hapd_iface->driver_ap_teardown =
+- 				!!(hapd_iface->drv_flags &
+ --- a/wpa_supplicant/Makefile
+ +++ b/wpa_supplicant/Makefile
+ @@ -195,8 +195,20 @@ endif
+diff --git a/package/network/services/hostapd/patches/991-Fix-OpenWrt-13156.patch b/package/network/services/hostapd/patches/991-Fix-OpenWrt-13156.patch
+index 097d62abc011..3f10fb1eef76 100644
+--- a/package/network/services/hostapd/patches/991-Fix-OpenWrt-13156.patch
++++ b/package/network/services/hostapd/patches/991-Fix-OpenWrt-13156.patch
+@@ -20,7 +20,7 @@ Signed-off-by: Stijn Tintel <stijn@linux-ipv6.be>
+ 
+ --- a/src/ap/hostapd.c
+ +++ b/src/ap/hostapd.c
+-@@ -3564,6 +3564,8 @@ int hostapd_remove_iface(struct hapd_int
++@@ -3563,6 +3563,8 @@ int hostapd_remove_iface(struct hapd_int
+  void hostapd_new_assoc_sta(struct hostapd_data *hapd, struct sta_info *sta,
+  			   int reassoc)
+  {
+@@ -29,7 +29,7 @@ Signed-off-by: Stijn Tintel <stijn@linux-ipv6.be>
+  	if (hapd->tkip_countermeasures) {
+  		hostapd_drv_sta_deauth(hapd, sta->addr,
+  				       WLAN_REASON_MICHAEL_MIC_FAILURE);
+-@@ -3571,10 +3573,16 @@ void hostapd_new_assoc_sta(struct hostap
++@@ -3570,10 +3572,16 @@ void hostapd_new_assoc_sta(struct hostap
+  	}
+  
+  #ifdef CONFIG_IEEE80211BE
+-- 
+2.34.1
+

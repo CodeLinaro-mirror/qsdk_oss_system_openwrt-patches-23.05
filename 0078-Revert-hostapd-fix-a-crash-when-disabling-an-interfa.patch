@@ -1,0 +1,77 @@
+From 02f663431efce51c94f641a3a5fe05c42cdc02ca Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 12:05:22 +0530
+Subject: [PATCH] Revert "hostapd: fix a crash when disabling an interface
+ during channel list update"
+
+This reverts commit 6019945e960d2e09ba71eaeb3e03686d871b53e4.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: I569df0d76a501d0b75897254cf07daa4bb28208b
+---
+ ...hannel_list_update_timeout-in-hostap.patch | 28 -------------------
+ .../hostapd/patches/601-ucode_support.patch   |  8 +++---
+ 2 files changed, 4 insertions(+), 32 deletions(-)
+ delete mode 100644 package/network/services/hostapd/patches/183-hostapd-cancel-channel_list_update_timeout-in-hostap.patch
+
+diff --git a/package/network/services/hostapd/patches/183-hostapd-cancel-channel_list_update_timeout-in-hostap.patch b/package/network/services/hostapd/patches/183-hostapd-cancel-channel_list_update_timeout-in-hostap.patch
+deleted file mode 100644
+index fe81318385f1..000000000000
+--- a/package/network/services/hostapd/patches/183-hostapd-cancel-channel_list_update_timeout-in-hostap.patch
++++ /dev/null
+@@ -1,28 +0,0 @@
+-From: Felix Fietkau <nbd@nbd.name>
+-Date: Wed, 20 Sep 2023 13:41:10 +0200
+-Subject: [PATCH] hostapd: cancel channel_list_update_timeout in
+- hostapd_cleanup_iface_partial
+-
+-Fixes a crash when disabling an interface during channel list update
+-
+-Signed-off-by: Felix Fietkau <nbd@nbd.name>
+----
+-
+---- a/src/ap/hostapd.c
+-+++ b/src/ap/hostapd.c
+-@@ -569,6 +569,7 @@ static void sta_track_deinit(struct host
+- void hostapd_cleanup_iface_partial(struct hostapd_iface *iface)
+- {
+- 	wpa_printf(MSG_DEBUG, "%s(%p)", __func__, iface);
+-+	eloop_cancel_timeout(channel_list_update_timeout, iface, NULL);
+- #ifdef NEED_AP_MLME
+- 	hostapd_stop_setup_timers(iface);
+- #endif /* NEED_AP_MLME */
+-@@ -598,7 +599,6 @@ void hostapd_cleanup_iface_partial(struc
+- static void hostapd_cleanup_iface(struct hostapd_iface *iface)
+- {
+- 	wpa_printf(MSG_DEBUG, "%s(%p)", __func__, iface);
+--	eloop_cancel_timeout(channel_list_update_timeout, iface, NULL);
+- 	eloop_cancel_timeout(hostapd_interface_setup_failure_handler, iface,
+- 			     NULL);
+- 
+diff --git a/package/network/services/hostapd/patches/601-ucode_support.patch b/package/network/services/hostapd/patches/601-ucode_support.patch
+index 285309c0caab..858dc52a9882 100644
+--- a/package/network/services/hostapd/patches/601-ucode_support.patch
++++ b/package/network/services/hostapd/patches/601-ucode_support.patch
+@@ -107,14 +107,14 @@
+  	hostapd_ubus_free_bss(hapd);
+  	accounting_deinit(hapd);
+  	hostapd_deinit_wpa(hapd);
+-@@ -570,6 +573,7 @@ static void sta_track_deinit(struct host
+- void hostapd_cleanup_iface_partial(struct hostapd_iface *iface)
++@@ -599,6 +602,7 @@ void hostapd_cleanup_iface_partial(struc
++ static void hostapd_cleanup_iface(struct hostapd_iface *iface)
+  {
+  	wpa_printf(MSG_DEBUG, "%s(%p)", __func__, iface);
+ +	hostapd_ucode_free_iface(iface);
+  	eloop_cancel_timeout(channel_list_update_timeout, iface, NULL);
+- #ifdef NEED_AP_MLME
+- 	hostapd_stop_setup_timers(iface);
++ 	eloop_cancel_timeout(hostapd_interface_setup_failure_handler, iface,
++ 			     NULL);
+ @@ -1189,6 +1193,7 @@ static int hostapd_start_beacon(struct h
+  		hapd->driver->set_operstate(hapd->drv_priv, 1);
+  
+-- 
+2.34.1
+

@@ -1,0 +1,53 @@
+From 73515c70ef075ca9d0737c1f58ba3b23cf74de7b Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 10:20:29 +0530
+Subject: [PATCH] Revert "hostapd: fix wpa_supplicant bringup with non-nl80211
+ drivers"
+
+This reverts commit fe1028e89c7d112c97037a829d07195c4efaa5b8.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: I8e8a88cd67d0d7b72c33b6ccd7db18dd4c5706e7
+---
+ .../services/hostapd/src/wpa_supplicant/ucode.c | 17 -----------------
+ 1 file changed, 17 deletions(-)
+
+diff --git a/package/network/services/hostapd/src/wpa_supplicant/ucode.c b/package/network/services/hostapd/src/wpa_supplicant/ucode.c
+index 6cba73dcd532..55d22584ff4d 100644
+--- a/package/network/services/hostapd/src/wpa_supplicant/ucode.c
++++ b/package/network/services/hostapd/src/wpa_supplicant/ucode.c
+@@ -136,7 +136,6 @@ static uc_value_t *
+ uc_wpas_add_iface(uc_vm_t *vm, size_t nargs)
+ {
+ 	uc_value_t *info = uc_fn_arg(0);
+-	uc_value_t *driver = ucv_object_get(info, "driver", NULL);
+ 	uc_value_t *ifname = ucv_object_get(info, "iface", NULL);
+ 	uc_value_t *bridge = ucv_object_get(info, "bridge", NULL);
+ 	uc_value_t *config = ucv_object_get(info, "config", NULL);
+@@ -155,22 +154,6 @@ uc_wpas_add_iface(uc_vm_t *vm, size_t nargs)
+ 		.ctrl_interface = ucv_string_get(ctrl),
+ 	};
+ 
+-	if (driver) {
+-		const char *drvname;
+-		if (ucv_type(driver) != UC_STRING)
+-			goto out;
+-
+-		iface.driver = NULL;
+-		drvname = ucv_string_get(driver);
+-		for (int i = 0; wpa_drivers[i]; i++) {
+-			if (!strcmp(drvname, wpa_drivers[i]->name))
+-				iface.driver = wpa_drivers[i]->name;
+-		}
+-
+-		if (!iface.driver)
+-			goto out;
+-	}
+-
+ 	if (!iface.ifname || !iface.confname)
+ 		goto out;
+ 
+-- 
+2.34.1
+

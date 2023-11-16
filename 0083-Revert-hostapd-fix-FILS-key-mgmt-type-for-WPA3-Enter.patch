@@ -1,0 +1,33 @@
+From aeeac96ef917bc1da660477d257c058a2fbf262a Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 12:29:12 +0530
+Subject: [PATCH] Revert "hostapd: fix FILS key mgmt type for WPA3 Enterprise
+ 192 bit"
+
+This reverts commit 98d0ee9dbf7a578093b5e97363e5a07dd28ea99a.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: I4c5b3203d6f98ee45a2df8034d8e671d177862f7
+---
+ package/network/services/hostapd/files/hostapd.sh | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 36aa6273b6ab..c6ae6fb98b0b 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -77,10 +77,6 @@ hostapd_append_wpa_key_mgmt() {
+ 
+ 	[ "$fils" -gt 0 ] && {
+ 		case "$auth_type" in
+-			eap-192)
+-				append wpa_key_mgmt FILS-SHA384
+-				[ "${ieee80211r:-0}" -gt 0 ] && append wpa_key_mgmt FT-FILS-SHA384
+-			;;
+ 			eap*)
+ 				append wpa_key_mgmt FILS-SHA256
+ 				[ "${ieee80211r:-0}" -gt 0 ] && append wpa_key_mgmt FT-FILS-SHA256
+-- 
+2.34.1
+

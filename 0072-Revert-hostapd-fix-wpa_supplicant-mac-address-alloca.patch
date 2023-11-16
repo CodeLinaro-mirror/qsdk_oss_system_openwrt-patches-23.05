@@ -1,0 +1,69 @@
+From 8d3f288c1ee1d19d5c70be1ea35287ec77701f07 Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 10:18:27 +0530
+Subject: [PATCH] Revert "hostapd: fix wpa_supplicant mac address allocation on
+ ap+sta"
+
+This reverts commit 02ed2b0271c5e17584884146649d7fb64a9ac35d.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: I50381439117bfb92ac3027e409802404007e9b2e
+---
+ .../network/services/hostapd/files/hostapd.uc | 19 +++++++++----------
+ 1 file changed, 9 insertions(+), 10 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.uc b/package/network/services/hostapd/files/hostapd.uc
+index 88f01caa93eb..5cddb9c268bb 100644
+--- a/package/network/services/hostapd/files/hostapd.uc
++++ b/package/network/services/hostapd/files/hostapd.uc
+@@ -122,14 +122,6 @@ function iface_config_macaddr_list(config)
+ 	return macaddr_list;
+ }
+ 
+-function iface_update_supplicant_macaddr(phy, config)
+-{
+-	let macaddr_list = [];
+-	for (let i = 0; i < length(config.bss); i++)
+-		push(macaddr_list, config.bss[i].bssid);
+-	ubus.call("wpa_supplicant", "phy_set_macaddr_list", { phy: phy, macaddr: macaddr_list });
+-}
+-
+ function iface_restart(phydev, config, old_config)
+ {
+ 	let phy = phydev.name;
+@@ -150,8 +142,6 @@ function iface_restart(phydev, config, old_config)
+ 			bss.bssid = phydev.macaddr_next();
+ 	}
+ 
+-	iface_update_supplicant_macaddr(phy, config);
+-
+ 	let bss = config.bss[0];
+ 	let err = wdev_create(phy, bss.ifname, { mode: "ap" });
+ 	if (err)
+@@ -508,6 +498,14 @@ function iface_reload_config(phydev, config, old_config)
+ 	return true;
+ }
+ 
++function iface_update_supplicant_macaddr(phy, config)
++{
++	let macaddr_list = [];
++	for (let i = 0; i < length(config.bss); i++)
++		push(macaddr_list, config.bss[i].bssid);
++	ubus.call("wpa_supplicant", "phy_set_macaddr_list", { phy: phy, macaddr: macaddr_list });
++}
++
+ function iface_set_config(phy, config)
+ {
+ 	let old_config = hostapd.data.config[phy];
+@@ -538,6 +536,7 @@ function iface_set_config(phy, config)
+ 
+ 	hostapd.printf(`Restart interface for phy ${phy}`);
+ 	let ret = iface_restart(phydev, config, old_config);
++	iface_update_supplicant_macaddr(phy, config);
+ 
+ 	return ret;
+ }
+-- 
+2.34.1
+

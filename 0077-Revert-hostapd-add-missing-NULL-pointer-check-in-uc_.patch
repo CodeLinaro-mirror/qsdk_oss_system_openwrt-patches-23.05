@@ -1,0 +1,32 @@
+From ddf29abfa275aa778bd0f4e6cdd2621dd21773c1 Mon Sep 17 00:00:00 2001
+From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Date: Fri, 10 Nov 2023 12:03:31 +0530
+Subject: [PATCH] Revert "hostapd: add missing NULL pointer check in
+ uc_hostapd_iface_stop"
+
+This reverts commit eda1545e6ea64063d7ffa0a80067679e3bef105e.
+Reverting commits to downgrade hostapd package to 23-06-22
+
+Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+Change-Id: I188ecccecbdda27c1a37f59ce19d1cc53c3f587a
+---
+ package/network/services/hostapd/src/src/ap/ucode.c | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/package/network/services/hostapd/src/src/ap/ucode.c b/package/network/services/hostapd/src/src/ap/ucode.c
+index ac3222b03f80..e79f2420c07a 100644
+--- a/package/network/services/hostapd/src/src/ap/ucode.c
++++ b/package/network/services/hostapd/src/src/ap/ucode.c
+@@ -471,9 +471,6 @@ uc_hostapd_iface_stop(uc_vm_t *vm, size_t nargs)
+ 	struct hostapd_iface *iface = uc_fn_thisval("hostapd.iface");
+ 	int i;
+ 
+-	if (!iface)
+-		return NULL;
+-
+ 	switch (iface->state) {
+ 	case HAPD_IFACE_ENABLED:
+ 	case HAPD_IFACE_DISABLED:
+-- 
+2.34.1
+
