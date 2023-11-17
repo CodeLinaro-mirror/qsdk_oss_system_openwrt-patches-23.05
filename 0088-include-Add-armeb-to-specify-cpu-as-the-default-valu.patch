@@ -1,0 +1,31 @@
+From 57bc0f9b4d12935659d4c621a29e5fb7b8b3f359 Mon Sep 17 00:00:00 2001
+From: ratchaya <quic_ratchaya@quicinc.com>
+Date: Fri, 3 Nov 2023 13:23:12 +0530
+Subject: [PATCH] include: Add armeb to specify cpu as the default value of the
+ -mcpu= switch
+
+This change forces to support -mcpu and -mfpu options to support the
+instructions which the generic armeb architecture may not have.
+
+Signed-off-by: ratchaya <quic_ratchaya@quicinc.com>
+Change-Id: I272ebff4b1f0ea7926c839f215a90a299348f167
+---
+ toolchain/gcc/common.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/toolchain/gcc/common.mk b/toolchain/gcc/common.mk
+index 31a1492f3a97..6680c906106b 100644
+--- a/toolchain/gcc/common.mk
++++ b/toolchain/gcc/common.mk
+@@ -150,7 +150,7 @@ ifneq ($(GCC_ARCH),)
+   GCC_CONFIGURE+= --with-arch=$(GCC_ARCH)
+ endif
+ 
+-ifeq ($(CONFIG_arm),y)
++ifeq ($(CONFIG_arm)$(CONFIG_armeb),y)
+   GCC_CONFIGURE+= \
+ 	--with-cpu=$(word 1, $(subst +," ,$(CONFIG_CPU_TYPE)))
+ 
+-- 
+2.34.1
+

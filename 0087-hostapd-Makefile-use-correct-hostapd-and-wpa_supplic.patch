@@ -1,0 +1,43 @@
+From 132d9a22eaf8aa60fbe461879df2eb398d5a8da2 Mon Sep 17 00:00:00 2001
+From: Pavithra Ganesan <quic_pavigane@quicinc.com>
+Date: Wed, 15 Nov 2023 10:56:45 +0530
+Subject: [PATCH] hostapd: Makefile: use correct hostapd and wpa_supplicant
+ config files
+
+Required config files are stored in openwrt-patches/.../hostapd/files/ directory.
+
+Add change to use config files from the above directory.
+
+Change-Id: I72d1d4df8bebc66eef40e145df2479cae6ba6c49
+Signed-off-by: Pavithra Ganesan <quic_pavigane@quicinc.com>
+---
+ package/network/services/hostapd/Makefile | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index 287a70c80e31..274f93e9ae9f 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -569,13 +569,15 @@ ifneq ($(wildcard $(PKG_BUILD_DIR)/.config_*),$(subst .configured_,.config_,$(ST
+   endef
+ endif
+ 
++EXTERNAL_PATCH_DIR:=$(TOPDIR)/openwrt-patches/package/network/services/hostapd/
++
+ define Build/Configure
+ 	$(Build/Configure/rebuild)
+-	$(if $(wildcard ./files/hostapd-$(CONFIG_VARIANT).config), \
+-		$(CP) ./files/hostapd-$(CONFIG_VARIANT).config $(PKG_BUILD_DIR)/hostapd/.config \
++	$(if $(wildcard $(EXTERNAL_PATCH_DIR)/files/hostapd-$(CONFIG_VARIANT).config), \
++		$(CP) $(EXTERNAL_PATCH_DIR)/files/hostapd-$(CONFIG_VARIANT).config $(PKG_BUILD_DIR)/hostapd/.config \
+ 	)
+-	$(if $(wildcard ./files/wpa_supplicant-$(CONFIG_VARIANT).config), \
+-		$(CP) ./files/wpa_supplicant-$(CONFIG_VARIANT).config $(PKG_BUILD_DIR)/wpa_supplicant/.config
++	$(if $(wildcard $(EXTERNAL_PATCH_DIR)/files/wpa_supplicant-$(CONFIG_VARIANT).config), \
++		$(CP) $(EXTERNAL_PATCH_DIR)/files/wpa_supplicant-$(CONFIG_VARIANT).config $(PKG_BUILD_DIR)/wpa_supplicant/.config
+ 	)
+ endef
+ 
+-- 
+2.34.1
+
