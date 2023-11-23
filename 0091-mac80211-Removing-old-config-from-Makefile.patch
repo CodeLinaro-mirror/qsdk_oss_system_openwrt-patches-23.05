@@ -1,0 +1,41 @@
+From de1c4a8e496049618fd24a7ee7caa209e392ff68 Mon Sep 17 00:00:00 2001
+From: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+Date: Wed, 22 Nov 2023 12:43:42 +0530
+Subject: [PATCH] mac80211: Removing old config from Makefile
+
+Removing ath9k, ath5k and rt2x00 platform compare in Makefile since it
+is not required for latest rebased patches.
+
+Change-Id: I6c36e4b6fbf178cd101f22e546df6ed109e20c66
+Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+---
+ package/kernel/mac80211/Makefile | 13 -------------
+ 1 file changed, 13 deletions(-)
+
+diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
+index e88e1a17f887..9fdcdb47a198 100644
+--- a/package/kernel/mac80211/Makefile
++++ b/package/kernel/mac80211/Makefile
+@@ -449,19 +449,6 @@ ifneq ($(CONFIG_PACKAGE_kmod-cfg80211),)
+  endef
+ endif
+ 
+-#do not Build/Configure for EXTERNAL KERNEL
+-ifeq ($(strip $(CONFIG_EXTERNAL_KERNEL_TREE)),"")
+-  ifeq ($(strip $(CONFIG_KERNEL_GIT_CLONE_URI)),"")
+-    define Build/Configure
+-#	  cmp $(PKG_BUILD_DIR)/include/linux/ath9k_platform.h $(LINUX_DIR)/include/linux/ath9k_platform.h
+-#	  cmp $(PKG_BUILD_DIR)/include/linux/ath5k_platform.h $(LINUX_DIR)/include/linux/ath5k_platform.h
+-	  ifneq ($(QCOM),y)
+-	    cmp $(PKG_BUILD_DIR)/include/linux/rt2x00_platform.h $(LINUX_DIR)/include/linux/rt2x00_platform.h
+-	  endif
+-    endef
+-  endif
+-endif
+-
+ EXTERNAL_PATCH_DIR:=$(TOPDIR)/openwrt-patches/package/kernel/mac80211/patches
+ 
+ define Build/Patch
+-- 
+2.34.1
+
