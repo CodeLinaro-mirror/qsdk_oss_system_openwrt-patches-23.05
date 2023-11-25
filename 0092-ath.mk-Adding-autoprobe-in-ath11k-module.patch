@@ -1,0 +1,29 @@
+From 846cfc32614ae63274964b961d5e6c8b5722f5e8 Mon Sep 17 00:00:00 2001
+From: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+Date: Fri, 24 Nov 2023 11:42:33 +0530
+Subject: [PATCH] ath.mk: Adding autoprobe in ath11k module
+
+Adding auto-load in ath.mk file for ath11k module for RDP449.
+
+Change-Id: Ibaba1bfba1a3f1003217fa802f28f84809051225
+Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+Signed-off-by: Karthikeyan Kathirvel <quic_kathirve@quicinc.com>
+---
+ package/kernel/mac80211/ath.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/kernel/mac80211/ath.mk b/package/kernel/mac80211/ath.mk
+index 24ba5d0e0d31..361e98884389 100644
+--- a/package/kernel/mac80211/ath.mk
++++ b/package/kernel/mac80211/ath.mk
+@@ -321,6 +321,7 @@ define KernelPackage/ath11k
+   FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/ath/ath11k/ath11k.ko \
+         $(PKG_BUILD_DIR)/drivers/net/wireless/ath/ath11k/ath11k_ahb.ko \
+         $(PKG_BUILD_DIR)/drivers/net/wireless/ath/ath11k/ath11k_pci.ko
++  AUTOLOAD:=$(call AutoProbe,ath11k ath11k_ahb ath11k_pci)
+ endef
+ 
+ define KernelPackage/ath11k/description
+-- 
+2.34.1
+
