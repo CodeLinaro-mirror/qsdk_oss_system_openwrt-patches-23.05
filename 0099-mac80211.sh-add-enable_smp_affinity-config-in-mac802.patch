@@ -1,0 +1,33 @@
+From c033f92d11b3541054f1363543cee6264814e3a3 Mon Sep 17 00:00:00 2001
+From: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+Date: Mon, 27 Nov 2023 11:57:05 +0530
+Subject: [PATCH] mac80211.sh: add enable_smp_affinity config in mac80211.sh
+
+Add the enable_smp_affinity config in mac80211.sh by default
+set to 1 in the /etc/config/wireless file to improve the
+throughput performance.
+
+Change-Id: I9a7af6754d8b9be2cea45580c2d68463f7c3e35c
+Signed-off-by: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/wifi/mac80211.sh | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index de4d669e41eb..17c9c3659568 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -357,6 +357,10 @@ detect_mac80211() {
+ 			iter=$total_bands
+ 		fi
+ 
++		uci -q set wireless.mac80211=smp_affinity
++		uci -q set wireless.mac80211.enable_smp_affinity=1
++		uci -q set wireless.mac80211.enable_color=1
++
+ 		while [ $bandidx -le $iter ]
+ 		do
+ 			_mode_band=$(eval echo $mode_band | awk -v I=$mode_bandidx '{print $I}')
+-- 
+2.34.1
+
