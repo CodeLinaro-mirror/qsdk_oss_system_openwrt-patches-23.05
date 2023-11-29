@@ -1,0 +1,37 @@
+From 174298763498f124abb74e1d021078248f8a0c0d Mon Sep 17 00:00:00 2001
+From: Manish Dharanenthiran <quic_mdharane@quicinc.com>
+Date: Wed, 22 Nov 2023 11:23:11 +0530
+Subject: [PATCH] hostapd.sh: Add EHT80 to htmode to avoid disabling vht
+
+During Mesh configuration, disable_vht=1 option is added
+if HE/VHT/EHT 20/40/160 and HE/VHT80 is NOT set. So, if
+user configures in EHT80 mode, because of the upgraded
+script disable_vht option is set, hence Mesh will always
+brought up in EHT40 instead of EHT80.
+
+Fix this by adding EHT80 case in supported ht_mode, but
+keep the case to do nothing as no special handling is
+needed now.
+
+Change-Id: I965fc5601557f31d7e3d87cec43588e217f9231a
+Signed-off-by: Manish Dharanenthiran <quic_mdharane@quicinc.com>
+(cherry picked from commit 1377791df0aee3a1f61aa0e8b075f54dc1ade93f)
+---
+ package/network/services/hostapd/files/hostapd.sh | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index b8e8c3b3dd16..ac96ea710612 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -1271,6 +1271,7 @@ wpa_supplicant_set_fixed_freq() {
+ 		HE20|HE40|VHT20|VHT40) append network_data "max_oper_chwidth=0" "$N$T";;
+ 		HE160|EHT160|VHT160) append network_data "enable_160mhz_bw=1" "$N$T";;
+ 		EHT320) append network_data "enable_320mhz_bw=1" "$N$T";;
++		EHT80) ;;
+ 		*) append network_data "disable_vht=1" "$N$T";;
+ 	esac
+ }
+-- 
+2.34.1
+
