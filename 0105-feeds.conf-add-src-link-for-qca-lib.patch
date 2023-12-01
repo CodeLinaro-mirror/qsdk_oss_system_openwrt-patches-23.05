@@ -1,0 +1,23 @@
+From ee5515023e1c7217a2e1710a71eef6aae2ba267b Mon Sep 17 00:00:00 2001
+From: Tian Yang <quic_tiany@quicinc.com>
+Date: Thu, 19 Oct 2023 13:24:30 -0700
+Subject: [PATCH] feeds.conf: add src-link for qca-lib
+
+Change-Id: I3ef9ec766588a4650b029f67642dc6690cb75ebb
+Signed-off-by: Tian Yang <quic_tiany@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 758633c681a6..ad1979c6a3eb 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -29,3 +29,4 @@ src-link sigma_dut_open ../qca/feeds/sigma-dut-open
+ src-link control_app_open ../qca/feeds/control-app-open
+ src-link bluetopia ../qca/feeds/bluetopia
+ src-link odd ../qca/feeds/odd
++src-link qca_lib ../qca/feeds/qca-lib
+-- 
+2.34.1
+
