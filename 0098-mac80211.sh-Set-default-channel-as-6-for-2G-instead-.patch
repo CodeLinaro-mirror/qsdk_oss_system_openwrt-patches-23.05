@@ -1,0 +1,38 @@
+From 066a6ff6db2ebc7cc8cb47529dc83ea0bde4bd74 Mon Sep 17 00:00:00 2001
+From: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+Date: Mon, 27 Nov 2023 17:39:26 +0530
+Subject: [PATCH] mac80211.sh: Set default channel as 6 for 2G instead of 1
+
+Set the default channel as 6 for 2G instead of 1. If channel 1
+is set, the script is getting the channel list for 2G as 1-233
+instead of 1-14 with split phy is enabled.
+
+This is because, the probing sequence of radios are changed and
+the loop to get the channel range for 2G breaks with 6G channel
+list as it contains channel 1.
+
+Hence, fix this issue by setting the 2G radio's default channel
+as 6.
+
+Change-Id: Ida729b0f7c7f354602b5c47fb92beb9587c18c3b
+Signed-off-by: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/wifi/mac80211.sh | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index de4d669e41eb..ac7db94d7cb1 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -363,6 +363,8 @@ detect_mac80211() {
+ 			_channel=$(eval echo $channel | awk -v I=$mode_bandidx '{print $I}')
+ 			if [ $_mode_band == '6g' ]; then
+ 				_channel=49
++			elif [ $_mode_band == '2g' ]; then
++				_channel=6
+ 			fi
+ 			_htmode=$(eval echo $htmode | awk -v I=$mode_bandidx '{print $I}')
+ 			mode_bandidx=$(($mode_bandidx + 1))
+-- 
+2.34.1
+

@@ -1,0 +1,41 @@
+From df2eae557f604d531e15f5c8234eaed27b17dcc3 Mon Sep 17 00:00:00 2001
+From: Karthikeyan Kathirvel <quic_kathirve@quicinc.com>
+Date: Sat, 25 Nov 2023 12:28:20 +0530
+Subject: [PATCH] hostapd.sh: HE320 is not properly enabled in wpa_supplicant
+ conf
+
+enable_160mhz_bw is not added in wpa_supplicant conf this is due to
+wrong switch case handling for two cases of HE160 in a single switch
+case
+
+Fix it by having separate case switch cases individually for max
+operating bandwidth and for enabling 160mhz and 320mhz.
+
+Change-Id: I93d47aabd3344215cd5d96e0b431e819bf556c7c
+Signed-off-by: Karthikeyan Kathirvel <quic_kathirve@quicinc.com>
+Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+---
+ package/network/services/hostapd/files/hostapd.sh | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index ac96ea710612..4f758405e5b7 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -1269,10 +1269,12 @@ wpa_supplicant_set_fixed_freq() {
+ 		HE80|VHT80) append network_data "max_oper_chwidth=1" "$N$T";;
+ 		HE160|VHT160) append network_data "max_oper_chwidth=2" "$N$T";;
+ 		HE20|HE40|VHT20|VHT40) append network_data "max_oper_chwidth=0" "$N$T";;
++		*) append network_data "disable_vht=1" "$N$T";;
++	esac
++	case "$htmode" in
+ 		HE160|EHT160|VHT160) append network_data "enable_160mhz_bw=1" "$N$T";;
+ 		EHT320) append network_data "enable_320mhz_bw=1" "$N$T";;
+ 		EHT80) ;;
+-		*) append network_data "disable_vht=1" "$N$T";;
+ 	esac
+ }
+ 
+-- 
+2.34.1
+

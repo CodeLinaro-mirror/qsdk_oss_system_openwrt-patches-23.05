@@ -1,0 +1,35 @@
+From 21d4ab68e78b3d55856c1fbcea59c1cf0cc9f86d Mon Sep 17 00:00:00 2001
+From: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+Date: Sat, 25 Nov 2023 07:56:35 +0530
+Subject: [PATCH] mac80211.sh: Set default channel as 49 for 6G instead of 1
+
+Set the default channel as 49 for 6G instead of 1. If channel 1
+is set, the script is getting the channel list for 6G as 1-14
+instead of 1-233.
+
+Hence, fix this issue by setting the 6G radio's default channel
+as 49.
+
+Change-Id: I4c2a0ba1bd7ddf26a434992b47a72ae95b145c04
+Signed-off-by: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/wifi/mac80211.sh | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index 300d3dd9cd84..de4d669e41eb 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -361,6 +361,9 @@ detect_mac80211() {
+ 		do
+ 			_mode_band=$(eval echo $mode_band | awk -v I=$mode_bandidx '{print $I}')
+ 			_channel=$(eval echo $channel | awk -v I=$mode_bandidx '{print $I}')
++			if [ $_mode_band == '6g' ]; then
++				_channel=49
++			fi
+ 			_htmode=$(eval echo $htmode | awk -v I=$mode_bandidx '{print $I}')
+ 			mode_bandidx=$(($mode_bandidx + 1))
+ 
+-- 
+2.34.1
+
