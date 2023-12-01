@@ -1,0 +1,101 @@
+From d9c932542a46ed2419247b8fa819126d4dfaa1df Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Wed, 29 Nov 2023 16:19:02 +0530
+Subject: [PATCH] hostapd.sh: Fix mesh mode config
+
+Add enable_160mhz_bw in mesh mode. Add ccfs, disable_csa_dfs and freq_list
+for mesh mode only.
+In case of EHT80 in wpa config disable_vht is added that is incorrect, due
+to this EHT80 mesh is not up. Fix this by handling case properly.
+
+Fixes: I93d47aabd33 ("hostapd.sh: HE320 is not properly enabled in wpa_supplicant conf")
+Fixes: I72353f60a47 ("hostapd.sh: Add support for ru_punct_bitmap disable_csa_dfs and ccfs")
+
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+Change-Id: Iea2c97d40aa352a3de6f4ce3d65c88c948328325
+---
+ .../network/services/hostapd/files/hostapd.sh | 44 ++++++++++++-------
+ 1 file changed, 28 insertions(+), 16 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 18a1fb148665..b9d96aed8945 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -1266,16 +1266,23 @@ wpa_supplicant_set_fixed_freq() {
+ 		VHT*) append network_data "vht=1" "$N$T";;
+ 	esac
+ 	case "$htmode" in
+-		HE80|VHT80) append network_data "max_oper_chwidth=1" "$N$T";;
+-		HE160|VHT160) append network_data "max_oper_chwidth=2" "$N$T";;
++		HE80|VHT80|EHT80) append network_data "max_oper_chwidth=1" "$N$T";;
++		HE160|VHT160|EHT160)
++			append network_data "max_oper_chwidth=2" "$N$T"
++			if [ "$_w_mode" = "mesh" ]; then
++				append network_data "enable_160mhz_bw=1" "$N$T"
++			fi
++		;;
+ 		HE20|HE40|VHT20|VHT40) append network_data "max_oper_chwidth=0" "$N$T";;
++		EHT320)
++			if [ "$_w_mode" = "mesh" ]; then
++				append network_data "enable_160mhz_bw=1" "$N$T"
++				append network_data "enable_320mhz_bw=1" "$N$T"
++			fi
++			append network_data "max_oper_chwidth=9" "$N$T"
++		;;
+ 		*) append network_data "disable_vht=1" "$N$T";;
+ 	esac
+-	case "$htmode" in
+-		HE160|EHT160|VHT160) append network_data "enable_160mhz_bw=1" "$N$T";;
+-		EHT320) append network_data "enable_320mhz_bw=1" "$N$T";;
+-		EHT80) ;;
+-	esac
+ }
+ 
+ wpa_supplicant_add_network() {
+@@ -1337,6 +1344,7 @@ wpa_supplicant_add_network() {
+ 
+ 	[ "$_w_mode" = "mesh" ] && {
+ 		json_get_vars mesh_id mesh_fwding mesh_rssi_threshold encryption
++		beacon_int=
+ 		[ -n "$mesh_id" ] && ssid="${mesh_id}"
+ 		[ -n "$noscan" ] && disable_40mhz_scan=$noscan
+ 
+@@ -1347,6 +1355,19 @@ wpa_supplicant_add_network() {
+ 		[ "$noscan" = "1" ] && append network_data "noscan=1" "$N$T"
+ 		[ "$encryption" = "none" -o -z "$encryption" ] || append wpa_key_mgmt "SAE"
+ 		scan_ssid=""
++
++		[[ "$htmode" == "EHT320" ]] && {
++                        config_ccfs=$7
++                        if [ -n $config_ccfs ] && [ $config_ccfs -gt 0 ]; then
++                                ccfs=$config_ccfs
++                        fi
++                }
++		[ -n "$disable_csa_dfs" ] && {
++			 disable_csa_dfs="disable_csa_dfs=$disable_csa_dfs"
++		}
++		[ -n "$freq_list" ] && {
++			freq_list="freq_list=$freq_list"
++		}
+ 	}
+ 
+ 	[ "$_w_mode" = "sta" ] && {
+@@ -1555,15 +1576,6 @@ wpa_supplicant_add_network() {
+ 				[ "$wpa" -ge 2 ] && append network_data "ieee80211w=$ieee80211w" "$N$T"
+ 			;;
+ 		esac
+-		[[ "$htmode" == "EHT320" ]] && {
+-                        config_ccfs=$7
+-                        if [ -n $config_ccfs ] && [ $config_ccfs -gt 0 ]; then
+-                                ccfs=$config_ccfs
+-                        fi
+-                }
+-		[ -n "$disable_csa_dfs" ] && {
+-			 disable_csa_dfs="disable_csa_dfs=$disable_csa_dfs"
+-		}
+ 	}
+ 	[ -n "$bssid" ] && append network_data "bssid=$bssid" "$N$T"
+ 	[ -n "$beacon_int" ] && append network_data "beacon_int=$beacon_int" "$N$T"
+-- 
+2.34.1
+
