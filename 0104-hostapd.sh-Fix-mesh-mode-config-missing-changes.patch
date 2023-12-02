@@ -1,0 +1,64 @@
+From db89770a958a252258af02f05e154f2ed26ebdf3 Mon Sep 17 00:00:00 2001
+From: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+Date: Fri, 1 Dec 2023 22:59:52 +0530
+Subject: [PATCH] hostapd.sh: Fix mesh mode config missing changes
+
+In case of EHT80 in wpa config disable_vht is added that is incorrect,
+due to this EHT80 mesh is not up. Fix this by handling case properly.
+
+Fixes: I93d47aabd33 ("hostapd.sh: HE320 is not properly enabled in
+wpa_supplicant conf")
+
+Change-Id: I0572261c3f3b51ccae56ed217ac8b430852ccb37
+Signed-off-by: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+---
+ .../network/services/hostapd/files/hostapd.sh | 23 +++++++++++--------
+ 1 file changed, 14 insertions(+), 9 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 703abd271dbd..b9d96aed8945 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -1266,17 +1266,22 @@ wpa_supplicant_set_fixed_freq() {
+ 		VHT*) append network_data "vht=1" "$N$T";;
+ 	esac
+ 	case "$htmode" in
+-		HE80|VHT80) append network_data "max_oper_chwidth=1" "$N$T";;
+-		HE160|VHT160) append network_data "max_oper_chwidth=2" "$N$T";;
++		HE80|VHT80|EHT80) append network_data "max_oper_chwidth=1" "$N$T";;
++		HE160|VHT160|EHT160)
++			append network_data "max_oper_chwidth=2" "$N$T"
++			if [ "$_w_mode" = "mesh" ]; then
++				append network_data "enable_160mhz_bw=1" "$N$T"
++			fi
++		;;
+ 		HE20|HE40|VHT20|VHT40) append network_data "max_oper_chwidth=0" "$N$T";;
+-		*) append network_data "disable_vht=1" "$N$T";;
+-	esac
+-	case "$htmode" in
+-		HE160|EHT160|VHT160) append network_data "enable_160mhz_bw=1" "$N$T";;
+ 		EHT320)
+-		       	append network_data "enable_160mhz_bw=1" "$N$T";;
+-		       	append network_data "enable_320mhz_bw=1" "$N$T";;
+-		EHT80) ;;
++			if [ "$_w_mode" = "mesh" ]; then
++				append network_data "enable_160mhz_bw=1" "$N$T"
++				append network_data "enable_320mhz_bw=1" "$N$T"
++			fi
++			append network_data "max_oper_chwidth=9" "$N$T"
++		;;
++		*) append network_data "disable_vht=1" "$N$T";;
+ 	esac
+ }
+ 
+@@ -1340,6 +1344,7 @@ wpa_supplicant_add_network() {
+ 
+ 	[ "$_w_mode" = "mesh" ] && {
+ 		json_get_vars mesh_id mesh_fwding mesh_rssi_threshold encryption
++		beacon_int=
+ 		[ -n "$mesh_id" ] && ssid="${mesh_id}"
+ 		[ -n "$noscan" ] && disable_40mhz_scan=$noscan
+ 
+-- 
+2.34.1
+

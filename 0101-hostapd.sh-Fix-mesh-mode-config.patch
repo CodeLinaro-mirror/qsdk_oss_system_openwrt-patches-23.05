@@ -1,0 +1,70 @@
+From 8dae30ef9497ae1d73e08544711f686a5b9cb34e Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Wed, 29 Nov 2023 18:20:38 +0530
+Subject: [PATCH] hostapd.sh: Fix mesh mode config
+
+Add enable_160mhz_bw in mesh mode. Add ccfs, disable_csa_dfs and freq_list
+for mesh mode only.
+
+Fixes: I72353f60a47 ("hostapd.sh: Add support for ru_punct_bitmap disable_csa_dfs and ccfs")
+
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+Change-Id: Iea2c97d40aa352a3de6f4ce3d65c88c948328325
+---
+ .../network/services/hostapd/files/hostapd.sh | 27 ++++++++++++-------
+ 1 file changed, 17 insertions(+), 10 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index a1cb91be5bcf..6f95132019b2 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -1273,7 +1273,9 @@ wpa_supplicant_set_fixed_freq() {
+ 	esac
+ 	case "$htmode" in
+ 		HE160|EHT160|VHT160) append network_data "enable_160mhz_bw=1" "$N$T";;
+-		EHT320) append network_data "enable_320mhz_bw=1" "$N$T";;
++		EHT320)
++		       	append network_data "enable_160mhz_bw=1" "$N$T";;
++		       	append network_data "enable_320mhz_bw=1" "$N$T";;
+ 		EHT80) ;;
+ 	esac
+ }
+@@ -1345,6 +1348,19 @@ wpa_supplicant_add_network() {
+ 		[ "$noscan" = "1" ] && append network_data "noscan=1" "$N$T"
+ 		[ "$encryption" = "none" -o -z "$encryption" ] || append wpa_key_mgmt "SAE"
+ 		scan_ssid=""
++
++		[[ "$htmode" == "EHT320" ]] && {
++                        config_ccfs=$7
++                        if [ -n $config_ccfs ] && [ $config_ccfs -gt 0 ]; then
++                                ccfs=$config_ccfs
++                        fi
++                }
++		[ -n "$disable_csa_dfs" ] && {
++			 disable_csa_dfs="disable_csa_dfs=$disable_csa_dfs"
++		}
++		[ -n "$freq_list" ] && {
++			freq_list="freq_list=$freq_list"
++		}
+ 	}
+ 
+ 	[ "$_w_mode" = "sta" ] && {
+@@ -1553,15 +1569,6 @@ wpa_supplicant_add_network() {
+ 				[ "$wpa" -ge 2 ] && append network_data "ieee80211w=$ieee80211w" "$N$T"
+ 			;;
+ 		esac
+-		[[ "$htmode" == "EHT320" ]] && {
+-                        config_ccfs=$7
+-                        if [ -n $config_ccfs ] && [ $config_ccfs -gt 0 ]; then
+-                                ccfs=$config_ccfs
+-                        fi
+-                }
+-		[ -n "$disable_csa_dfs" ] && {
+-			 disable_csa_dfs="disable_csa_dfs=$disable_csa_dfs"
+-		}
+ 	}
+ 	[ -n "$bssid" ] && append network_data "bssid=$bssid" "$N$T"
+ 	[ -n "$beacon_int" ] && append network_data "beacon_int=$beacon_int" "$N$T"
+-- 
+2.34.1
+
