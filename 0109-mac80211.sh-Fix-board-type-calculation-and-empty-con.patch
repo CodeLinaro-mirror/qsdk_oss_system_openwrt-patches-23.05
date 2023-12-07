@@ -1,0 +1,61 @@
+From 4d48a7053b2f1601cbbdd0fa7fe9ed7ffe8add68 Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Fri, 1 Dec 2023 12:35:42 +0530
+Subject: [PATCH] mac80211.sh: Fix board type calculation and empty config add
+
+Currently output of /proc/device-tree/model is changed and according to this
+we have to calculate board type. Fix board type calculation.
+
+Currently empty parameters are added in hostapd config file. Fix this by
+adding check and then only adding it to the config.
+
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+Change-Id: I17836b28b344d71c11364cb8ad6f17629f7573f6
+---
+ .../mac80211/files/lib/netifd/wireless/mac80211.sh | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 6d6a66b419c8..3503bc176a9a 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -389,7 +389,7 @@ mac80211_hostapd_setup_base() {
+ 			vht_cap="$(($vht_cap | $cap))"
+ 		done
+ 
+-		append base_cfg "vht_oper_chwidth=$vht_oper_chwidth" "$N"
++		[ -n "$vht_oper_chwidth" ] && append base_cfg "vht_oper_chwidth=$vht_oper_chwidth" "$N"
+ 		[ -n "$vht_center_seg0" ] && append base_cfg "vht_oper_centr_freq_seg0_idx=$vht_center_seg0" "$N"
+ 
+ 		cap_rx_stbc=$((($vht_cap >> 8) & 7))
+@@ -517,11 +517,11 @@ mac80211_hostapd_setup_base() {
+ 
+ 		append base_cfg "ieee80211ax=1" "$N"
+ 		[ "$hwmode" = "a" ] && {
+-			append base_cfg "he_oper_chwidth=$vht_oper_chwidth" "$N"
+-			[ -n $vht_center_seg0 ] && append base_cfg "he_oper_centr_freq_seg0_idx=$vht_center_seg0" "$N"
++			[ -n "$vht_oper_chwidth" ] && append base_cfg "he_oper_chwidth=$vht_oper_chwidth" "$N"
++			[ -n "$vht_center_seg0" ] && append base_cfg "he_oper_centr_freq_seg0_idx=$vht_center_seg0" "$N"
+ 			if [ "$enable_be" != "0" ]; then
+-				append base_cfg "eht_oper_chwidth=$eht_oper_chwidth" "$N"
+-				append base_cfg "eht_oper_centr_freq_seg0_idx=$eht_center_seg0"  "$N"
++				[ -n "$eht_oper_chwidth" ] && append base_cfg "eht_oper_chwidth=$eht_oper_chwidth" "$N"
++				[ -n "$eht_center_seg0" ] && append base_cfg "eht_oper_centr_freq_seg0_idx=$eht_center_seg0"  "$N"
+ 			fi
+ 		}
+ 		if [ "$enable_be" != "0" ]; then
+@@ -666,9 +666,9 @@ mac80211_wds_support_check() {
+ 			;;
+ 		"IPQ9574")
+ 			local freq="$(get_freq "$phy" "$channel" "$band")"
+-			local board_type=$(grep -o "IPQ.*" /proc/device-tree/model | awk -F/ '{print $2}' | awk -F- '{print $3}')
++			local board_type=$(grep -o "IPQ.*" /proc/device-tree/model | awk -F/ '{print $3}' | awk -F- '{print $3}')
+ 
+-			if [ $board_type == "C6" ] && [ $freq -gt 2000 ] && [ $freq -lt 3000]; then
++			if [ $board_type == "C6" ] && [ $freq -gt 2000 ] && [ $freq -lt 3000 ]; then
+ 				frame_mode=$(cat /sys/module/ath11k/parameters/frame_mode)
+ 			else
+ 				frame_mode=$(cat /sys/module/ath12k/parameters/frame_mode)
+-- 
+2.34.1
+

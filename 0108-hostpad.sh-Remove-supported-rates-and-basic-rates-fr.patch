@@ -1,0 +1,33 @@
+From a3c21e6ab2f59e5d5503395635ded03b43ab8caf Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Fri, 1 Dec 2023 12:32:50 +0530
+Subject: [PATCH] hostpad.sh: Remove supported rates and basic rates from
+ config
+
+Currently supported rates and basic rates is added due to this AP is not
+properly associating to STA.
+
+Removing this config, because it is not needed.
+
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+Change-Id: Id32223831d45dd152b1fd9cb1aa7fa044bb7378e
+---
+ package/network/services/hostapd/files/hostapd.sh | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index b9d96aed8945..2319f83338f7 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -228,8 +228,6 @@ hostapd_prepare_device_config() {
+ 	[ -n "$rssi_reject_assoc_rssi" ] && append base_cfg "rssi_reject_assoc_rssi=$rssi_reject_assoc_rssi" "$N"
+ 	[ -n "$rssi_ignore_probe_request" ] && append base_cfg "rssi_ignore_probe_request=$rssi_ignore_probe_request" "$N"
+ 	[ -n "$beacon_rate" ] && append base_cfg "beacon_rate=$beacon_rate" "$N"
+-	[ -n "$rlist" ] && append base_cfg "supported_rates=$rlist" "$N"
+-	[ -n "$brlist" ] && append base_cfg "basic_rates=$brlist" "$N"
+ 	append base_cfg "beacon_int=$beacon_int" "$N"
+ 	[ -n "$rts_threshold" ] && append base_cfg "rts_threshold=$rts_threshold" "$N"
+ 	[ "$airtime_mode" -gt 0 ] && append base_cfg "airtime_mode=$airtime_mode" "$N"
+-- 
+2.34.1
+
