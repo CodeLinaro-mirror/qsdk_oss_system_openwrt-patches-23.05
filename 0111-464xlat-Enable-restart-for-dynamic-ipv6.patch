@@ -1,0 +1,29 @@
+From 6e44891a7661ba95147b07a712f20027ce6d43ee Mon Sep 17 00:00:00 2001
+From: Subhash Kumar Katnapally <quic_skatnapa@quicinc.com>
+Date: Wed, 16 Aug 2023 10:09:14 +0530
+Subject: [PATCH] 464xlat: Enable restart for dynamic ipv6
+
+This change helps xlat to configure once the WAN gets
+IPv6 address/prefix.
+
+Change-Id: I2a7247ebf099c283d654e24c48517936fc6e72fe
+Signed-off-by: Subhash Kumar Katnapally <quic_skatnapa@quicinc.com>
+---
+ package/network/ipv6/464xlat/files/464xlat.sh | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/package/network/ipv6/464xlat/files/464xlat.sh b/package/network/ipv6/464xlat/files/464xlat.sh
+index cceee85709e4..4dc45c6b47c5 100755
+--- a/package/network/ipv6/464xlat/files/464xlat.sh
++++ b/package/network/ipv6/464xlat/files/464xlat.sh
+@@ -40,7 +40,6 @@ proto_464xlat_setup() {
+ 	ip6addr=$(464xlatcfg "$link" "$tundev" "$ip6prefix" 192.0.0.1 $ip6addr)
+ 	if [ -z "$ip6addr" ]; then
+ 		proto_notify_error "$cfg" "CLAT_CONFIG_FAILED"
+-		proto_block_restart "$cfg"
+ 		return
+ 	fi
+ 
+-- 
+2.34.1
+
