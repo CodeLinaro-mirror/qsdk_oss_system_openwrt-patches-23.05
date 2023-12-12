@@ -1,0 +1,33 @@
+From f2b316f5bb63e02a50f534b9aef4edd03dbaecd3 Mon Sep 17 00:00:00 2001
+From: Aditya Kumar Singh <quic_adisi@quicinc.com>
+Date: Fri, 24 Nov 2023 08:02:15 +0530
+Subject: [PATCH] [qsdk:conf] remove wlan_open, wlan_hotapd and wlan_iw on
+ feeds.conf
+
+With recent package upgrade, wlan_open, wlan_hostapd and wlan_iw are
+not independent package as such. Hence there is no need of feeds for
+them.
+
+Change-Id: Iba8d52f1ee4606de387a202aa93826c0c79398c8
+Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+---
+ feeds.conf | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/feeds.conf b/feeds.conf
+index ad1979c6a3eb..0d37c6126d47 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -22,9 +22,6 @@ src-link wapid ../qca/feeds/wapid
+ src-link qca_wapi ../qca/feeds/qca-wapi
+ src-link wlan_utils ../qca/feeds/wlan_utils
+ src-link qca_mcs ../qca/feeds/qca-mcs
+-src-link wlan_open ../qca/feeds/wlan-open
+-src-link wlan_hostapd ../qca/feeds/wlan-hostapd
+-src-link wlan_iw ../qca/feeds/wlan-iw
+ src-link sigma_dut_open ../qca/feeds/sigma-dut-open
+ src-link control_app_open ../qca/feeds/control-app-open
+ src-link bluetopia ../qca/feeds/bluetopia
+-- 
+2.34.1
+
