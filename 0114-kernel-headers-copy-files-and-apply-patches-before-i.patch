@@ -1,0 +1,29 @@
+From 6c44967e46322094307677b655a7c5afefe76086 Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Mon, 11 Dec 2023 13:26:32 +0530
+Subject: [PATCH] kernel-headers: copy  files and apply patches before install
+
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+Change-Id: Ica150b9921e7a9759815b88a23f9a2fe3893e600
+---
+ toolchain/kernel-headers/Makefile | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/toolchain/kernel-headers/Makefile b/toolchain/kernel-headers/Makefile
+index cd25f8a6def8..b948d3ef37cd 100644
+--- a/toolchain/kernel-headers/Makefile
++++ b/toolchain/kernel-headers/Makefile
+@@ -36,8 +36,9 @@ endif
+ HOST_BUILD_DIR:=$(KERNEL_BUILD_DIR)/linux-$(LINUX_VERSION)
+ PKG_HASH:=$(LINUX_KERNEL_HASH)
+ LINUX_DIR := $(HOST_BUILD_DIR)
+-FILES_DIR := 
++FILES_DIR := $(PLATFORM_DIR)/files-$(LINUX_SRC_VERSION)
+ PATCH_DIR := ./patches$(if $(wildcard ./patches-$(LINUX_VERSION)),-$(LINUX_VERSION))
++PATCH_DIR = $(PLATFORM_DIR)/patches$(if $(wildcard $(PLATFORM_DIR)/patches-$(KERNEL_PATCHVER)),-$(KERNEL_PATCHVER))
+ 
+ include $(INCLUDE_DIR)/toolchain-build.mk
+ include $(INCLUDE_DIR)/kernel-defaults.mk
+-- 
+2.34.1
+
