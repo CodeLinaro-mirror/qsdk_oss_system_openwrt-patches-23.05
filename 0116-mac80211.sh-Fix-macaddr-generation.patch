@@ -1,0 +1,81 @@
+From 33d370b9591cf292d7cfbe3e4df3e4391070d6d2 Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Fri, 1 Dec 2023 12:32:50 +0530
+Subject: [PATCH] mac80211.sh: Fix macaddr generation
+
+Currently when we try to bring up 10 6G AP + 1 6G mesh interface, interfaces
+are not coming up. This issue is due to same macaddr is assigned to mesh and
+one of the AP interface.
+
+Each interface should have seperate macaddr. Fix this issue by assigning
+macaddr correctly.
+
+Change-Id: I4d7ecb259b97c1c146cd5809d8cd3df5ac3471c5
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh     | 31 ++++++++++---------
+ 1 file changed, 17 insertions(+), 14 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index c2083ad861c4..96aeb4ce0933 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -750,9 +750,24 @@ mac80211_get_addr() {
+ mac80211_generate_mac() {
+ 	local phy="$1"
+ 	local id="${macidx:-0}"
++	local mode="$2"
++	local device="$3"
+ 
+ 	local ref="$(cat /sys/class/ieee80211/${phy}/macaddress)"
+ 	local mask="$(cat /sys/class/ieee80211/${phy}/address_mask)"
++
++	[ "$mask" = "00:00:00:00:00:00" ] && {
++		mask="ff:ff:ff:ff:ff:ff";
++
++		[ "$(wc -l < /sys/class/ieee80211/${phy}/addresses)" -gt 1 ] && {
++			addr="$(mac80211_get_addr "$phy" "$id")"
++			[ -n "$addr" ] && {
++				echo "$addr"
++				return
++			}
++		}
++	}
++
+ 	if [ $is_sphy_mband -eq 1 ]; then
+ 		dev_idx=${device:11:1}
+ 		local ref_dec=$( printf '%d\n' $( echo "0x$ref" | tr -d ':' ) )
+@@ -760,20 +775,8 @@ mac80211_generate_mac() {
+ 		local genref="$( echo $( printf '%012x\n' $(($(($mac_mask + $ref_dec))))) \
+ 			| sed 's!\(..\)!\1:!g;s!:$!!' )"
+ 			ref=$genref
+-	else
+-
+-		[ "$mask" = "00:00:00:00:00:00" ] && {
+-			mask="ff:ff:ff:ff:ff:ff";
+-
+-			[ "$(wc -l < /sys/class/ieee80211/${phy}/addresses)" -gt $id ] && {
+-				addr="$(mac80211_get_addr "$phy" "$id")"
+-				[ -n "$addr" ] && {
+-					echo "$addr"
+-					return
+-				}
+-			}
+-		}
+ 	fi
++
+ 	local oIFS="$IFS"; IFS=":"; set -- $mask; IFS="$oIFS"
+ 
+ 	local mask1=$1
+@@ -1035,7 +1038,7 @@ mac80211_prepare_vif() {
+ 	json_select ..
+ 
+ 	if [ -z "$macaddr" ]; then
+-		macaddr="$(mac80211_generate_mac $phy)"
++		macaddr="$(mac80211_generate_mac $phy $mode $1)"
+ 		macidx="$(($macidx + 1))"
+ 	elif [ "$macaddr" = 'random' ]; then
+ 		macaddr="$(macaddr_random)"
+-- 
+2.34.1
+
