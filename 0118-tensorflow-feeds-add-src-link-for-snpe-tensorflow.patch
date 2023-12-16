@@ -1,0 +1,23 @@
+From 0c7ae01a60ae7fb3c51e857bcb0427feee182d73 Mon Sep 17 00:00:00 2001
+From: Tian Yang <quic_tiany@quicinc.com>
+Date: Wed, 13 Sep 2023 11:09:19 -0700
+Subject: [PATCH] [tensorflow feeds] add src-link for snpe/tensorflow
+
+Change-Id: Ia846237a4bf62c64c694ddeb8c7b5ce7075ee55f
+Signed-off-by: Tian Yang <quic_tiany@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 0d37c6126d47..bbca437485e3 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -27,3 +27,4 @@ src-link control_app_open ../qca/feeds/control-app-open
+ src-link bluetopia ../qca/feeds/bluetopia
+ src-link odd ../qca/feeds/odd
+ src-link qca_lib ../qca/feeds/qca-lib
++src-link snpe ../qca/feeds/snpe
+-- 
+2.34.1
+
