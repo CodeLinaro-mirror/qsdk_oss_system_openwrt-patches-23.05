@@ -1,0 +1,23 @@
+From 9589deeb49e72ef28d9488c595b43217652e9afe Mon Sep 17 00:00:00 2001
+From: Sandhya KS <quic_sandhyks@quicinc.com>
+Date: Mon, 18 Dec 2023 15:28:24 +0530
+Subject: [PATCH] feeds : Enable libieee1905 for ODD
+
+Change-Id: I2ebafd39991aec7c56ba934b3be748e383cbdb64
+Signed-off-by: Sandhya KS <quic_sandhyks@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index bbca437485e3..03f706646f1e 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -28,3 +28,4 @@ src-link bluetopia ../qca/feeds/bluetopia
+ src-link odd ../qca/feeds/odd
+ src-link qca_lib ../qca/feeds/qca-lib
+ src-link snpe ../qca/feeds/snpe
++src-link ieee1905_security ../qca/feeds/ieee1905-security
+-- 
+2.34.1
+
