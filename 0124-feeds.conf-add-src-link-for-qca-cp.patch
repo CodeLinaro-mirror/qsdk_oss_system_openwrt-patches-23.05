@@ -1,0 +1,28 @@
+From cffe58f86ede6867a2de9266d9d3071b1773a338 Mon Sep 17 00:00:00 2001
+From: Urvishkumar Pandya <quic_urvishku@quicinc.com>
+Date: Wed, 20 Dec 2023 11:24:15 +0530
+Subject: [PATCH] feeds.conf: add src-link for qca-cp
+
+For enable cypress platform for ginger_5.4
+
+Change-Id: I603061ba37c45987b97b41f2cfb57c3b5508a51d
+Signed-off-by: Urvishkumar Pandya <quic_urvishku@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index bbca437485e3..3f55cb037df1 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -17,6 +17,7 @@ src-link wlan ../qca/feeds/wlan
+ src-link nss_sap ../qca/feeds/nss-sap
+ src-link qca ../qca/feeds/qca
+ src-link qca_hk ../qca/feeds/qca_hk
++src-link qca_cp ../qca/feeds/qca-cp
+ src-link sigma_dut ../qca/feeds/sigma-dut
+ src-link wapid ../qca/feeds/wapid
+ src-link qca_wapi ../qca/feeds/qca-wapi
+-- 
+2.34.1
+
