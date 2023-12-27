@@ -1,0 +1,47 @@
+From 2f45e83fcf382df6250e105e67e45e792fa3699c Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Thu, 21 Dec 2023 16:52:06 +0530
+Subject: [PATCH] mac80211.sh: Fix freq list when sta is in auto channel
+
+Currently we are not fetching value of channel_list and channels in function
+drv_mac80211_setup, due to this freq_list is not proper for station mode when
+channel is set to auto.
+
+Fix this issue by fetching values of channel_list and channels in function
+drv_mac80211_setup.
+
+Change-Id: Iddee25005751c70dba9684f18019742d56ad1d33
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh   | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 9d2366568245..5b95a553bc15 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -155,12 +155,9 @@ mac80211_hostapd_setup_base() {
+ 
+ 	json_get_vars noscan ht_coex min_tx_power:0 tx_burst disable_csa_dfs use_ru_puncture_dfs
+ 	json_get_values ht_capab_list ht_capab
+-	json_get_values channel_list channels
++	[ "$auto_channel" -gt 0 ] && json_get_values channel_list channels
+ 	json_get_vars disable_eml_cap discard_6g_awgn_event
+ 
+-	[ "$auto_channel" = 0 ] && [ -z "$channel_list" ] && \
+-		channel_list="$channel"
+-
+ 	[ "$min_tx_power" -gt 0 ] && append base_cfg "min_tx_power=$min_tx_power"
+ 
+ 	if [ "$band" = "2g" ]; then
+@@ -1786,6 +1783,7 @@ drv_mac80211_setup() {
+ 		ccfs
+ 	json_get_values basic_rate_list basic_rate
+ 	json_get_values scan_list scan_list
++	json_get_values channel_list channels
+ 	json_select ..
+ 
+ 	find_phy $1 || {
+-- 
+2.34.1
+

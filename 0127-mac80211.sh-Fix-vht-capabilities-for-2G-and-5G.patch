@@ -1,0 +1,90 @@
+From 5b7badd6d7c60cc1cb711ea4a1ba1b11f4bb69ca Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Fri, 15 Dec 2023 16:05:53 +0530
+Subject: [PATCH] mac80211.sh: Fix vht capabilities for 2G and 5G
+
+Issue 1:
+Currently, when we try to bring up 2G interface in channel 1 and VHT40
+mode interface is not coming up. This is due to extra config added in
+hostapd config, below is the extra config:
+vht_oper_chwidth=0
+vht_oper_centr_freq_seg0_idx=-1
+
+Issue 2:
+In 5G EHT320 with ru puncturing, vht capabilities are missing in hostapd
+config file. This is because we have not enabled ieee80211_ac.
+
+Issue3:
+In 6G we are adding vht_oper_chwidth while calculating op_class. This is
+wrong.
+
+Fix issue 1 by removing extra config for 2G.
+
+Fix issue 2 by enable iee80211_ac for 5G EHT320.
+
+Fix issue 3 by replacing vht_oper_chwidth by eht_oper_chwidth.
+
+Change-Id: I95aa46bd5b6e7ec255afb4609e1412a3c5c57c7b
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh        | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 7a12913810f4..9d2366568245 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -253,7 +253,7 @@ mac80211_hostapd_setup_base() {
+ 
+ 	# 802.11ac
+ 	enable_ac=0
+-	vht_oper_chwidth=0
++	vht_oper_chwidth=
+ 	eht_oper_chwidth=0
+ 	vht_center_seg0=
+ 	eht_center_seg0=
+@@ -270,7 +270,10 @@ mac80211_hostapd_setup_base() {
+ 				0) idx=$(($channel - 2));;
+ 			esac
+ 			enable_ac=1
+-			vht_center_seg0=$idx
++			if [ $channel -ge 36 ]; then
++				vht_oper_chwidth=0
++				vht_center_seg0=$idx
++			fi
+ 		;;
+ 		VHT80|HE80|EHT80)
+ 			case "$(( (($channel / 4) + $chan_ofs) % 4 ))" in
+@@ -341,6 +344,7 @@ mac80211_hostapd_setup_base() {
+ 			vht_center_seg0=$idx
+ 			idx="$(mac80211_get_seg0 "320")"
+ 			eht_center_seg0=$idx
++			enable_ac=1
+ 			if [ -n $ccfs ] && [ $ccfs -gt 0 ]; then
+ 				append base_cfg "eht_oper_centr_freq_seg0_idx=$ccfs" "$N"
+ 			elif [ -z $ccfs ] || [ "$ccfs" -eq "0" ]; then
+@@ -358,7 +362,7 @@ mac80211_hostapd_setup_base() {
+ 		case "$htmode" in
+ 			HE20|EHT20) op_class=131;;
+ 			EHT320) op_class=137;;
+-			HE*|EHT*) op_class=$((132 + $vht_oper_chwidth))
++			HE*|EHT*) op_class=$((132 + $eht_oper_chwidth))
+ 		esac
+ 		[ -n "$op_class" ] && append base_cfg "op_class=$op_class" "$N"
+ 	}
+@@ -1439,6 +1443,12 @@ mac80211_get_seg0() {
+ 					1) seg0=$(($channel - 2));;
+ 					0) seg0=$(($channel + 2));;
+ 				esac
++			elif [ $freq -lt 2484 ]; then
++				if [ "$channel" -lt 7 ]; then
++					seg0=$(($channel + 2))
++				else
++					seg0=$(($channel - 2))
++				fi
+ 			elif [ $freq != 5935 ]; then
+ 				case "$(( ($channel / 4) % 2 ))" in
+ 					1) seg0=$(($channel + 2));;
+-- 
+2.34.1
+

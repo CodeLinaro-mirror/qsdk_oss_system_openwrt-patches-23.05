@@ -1,0 +1,121 @@
+From a67b207247c7d0c09c5d07a6bbe41a8b2a5053e8 Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <quic_amosam@quicinc.com>
+Date: Wed, 27 Dec 2023 19:14:39 +0530
+Subject: [PATCH 1/9] Revert "hostapd: refresh patches"
+
+This reverts commit f5e9fd624d1c839ee31bd850379afe01311e5d40.
+---
+ .../hostapd/patches/310-rescan_immediately.patch       |  2 +-
+ ...plicant-add-new-config-params-to-be-used-with.patch |  2 +-
+ .../services/hostapd/patches/600-ubus_support.patch    |  6 +++---
+ .../services/hostapd/patches/601-ucode_support.patch   | 10 +++++-----
+ 4 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/package/network/services/hostapd/patches/310-rescan_immediately.patch b/package/network/services/hostapd/patches/310-rescan_immediately.patch
+index 6e0244bca292..e12b2059b3e3 100644
+--- a/package/network/services/hostapd/patches/310-rescan_immediately.patch
++++ b/package/network/services/hostapd/patches/310-rescan_immediately.patch
+@@ -1,6 +1,6 @@
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -5769,7 +5769,7 @@ wpa_supplicant_alloc(struct wpa_supplica
++@@ -5767,7 +5767,7 @@ wpa_supplicant_alloc(struct wpa_supplica
+  	if (wpa_s == NULL)
+  		return NULL;
+  	wpa_s->scan_req = INITIAL_SCAN_REQ;
+diff --git a/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch b/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch
+index dc19553e26ea..c6fe54efed02 100644
+--- a/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch
++++ b/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch
+@@ -174,7 +174,7 @@ Signed-hostap: Antonio Quartulli <ordex@autistici.org>
+  	 * macsec_policy - Determines the policy for MACsec secure session
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -4177,6 +4177,12 @@ static void wpas_start_assoc_cb(struct w
++@@ -4175,6 +4175,12 @@ static void wpas_start_assoc_cb(struct w
+  			params.beacon_int = ssid->beacon_int;
+  		else
+  			params.beacon_int = wpa_s->conf->beacon_int;
+diff --git a/package/network/services/hostapd/patches/600-ubus_support.patch b/package/network/services/hostapd/patches/600-ubus_support.patch
+index a6ccf83331fe..bc80ef0e813a 100644
+--- a/package/network/services/hostapd/patches/600-ubus_support.patch
++++ b/package/network/services/hostapd/patches/600-ubus_support.patch
+@@ -348,7 +348,7 @@
+  CFLAGS += -DEAP_SERVER -DEAP_SERVER_IDENTITY
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -7595,6 +7595,8 @@ struct wpa_supplicant * wpa_supplicant_a
++@@ -7593,6 +7593,8 @@ struct wpa_supplicant * wpa_supplicant_a
+  	}
+  #endif /* CONFIG_P2P */
+  
+@@ -357,7 +357,7 @@
+  	return wpa_s;
+  }
+  
+-@@ -7621,6 +7623,8 @@ int wpa_supplicant_remove_iface(struct w
++@@ -7619,6 +7621,8 @@ int wpa_supplicant_remove_iface(struct w
+  	struct wpa_supplicant *parent = wpa_s->parent;
+  #endif /* CONFIG_MESH */
+  
+@@ -366,7 +366,7 @@
+  	/* Remove interface from the global list of interfaces */
+  	prev = global->ifaces;
+  	if (prev == wpa_s) {
+-@@ -7967,8 +7971,12 @@ int wpa_supplicant_run(struct wpa_global
++@@ -7965,8 +7969,12 @@ int wpa_supplicant_run(struct wpa_global
+  	eloop_register_signal_terminate(wpa_supplicant_terminate, global);
+  	eloop_register_signal_reconfig(wpa_supplicant_reconfig, global);
+  
+diff --git a/package/network/services/hostapd/patches/601-ucode_support.patch b/package/network/services/hostapd/patches/601-ucode_support.patch
+index 23f535b6852d..de182b985d97 100644
+--- a/package/network/services/hostapd/patches/601-ucode_support.patch
++++ b/package/network/services/hostapd/patches/601-ucode_support.patch
+@@ -196,7 +196,7 @@
+  
+  #ifdef CONFIG_BGSCAN
+  	if (state == WPA_COMPLETED && wpa_s->current_ssid != wpa_s->bgscan_ssid)
+-@@ -7596,6 +7597,7 @@ struct wpa_supplicant * wpa_supplicant_a
++@@ -7594,6 +7595,7 @@ struct wpa_supplicant * wpa_supplicant_a
+  #endif /* CONFIG_P2P */
+  
+  	wpas_ubus_add_bss(wpa_s);
+@@ -204,7 +204,7 @@
+  
+  	return wpa_s;
+  }
+-@@ -7623,6 +7625,7 @@ int wpa_supplicant_remove_iface(struct w
++@@ -7621,6 +7623,7 @@ int wpa_supplicant_remove_iface(struct w
+  	struct wpa_supplicant *parent = wpa_s->parent;
+  #endif /* CONFIG_MESH */
+  
+@@ -212,7 +212,7 @@
+  	wpas_ubus_free_bss(wpa_s);
+  
+  	/* Remove interface from the global list of interfaces */
+-@@ -7933,6 +7936,7 @@ struct wpa_global * wpa_supplicant_init(
++@@ -7931,6 +7934,7 @@ struct wpa_global * wpa_supplicant_init(
+  
+  	eloop_register_timeout(WPA_SUPPLICANT_CLEANUP_INTERVAL, 0,
+  			       wpas_periodic, global, NULL);
+@@ -220,7 +220,7 @@
+  
+  	return global;
+  }
+-@@ -7971,12 +7975,8 @@ int wpa_supplicant_run(struct wpa_global
++@@ -7969,12 +7973,8 @@ int wpa_supplicant_run(struct wpa_global
+  	eloop_register_signal_terminate(wpa_supplicant_terminate, global);
+  	eloop_register_signal_reconfig(wpa_supplicant_reconfig, global);
+  
+@@ -233,7 +233,7 @@
+  	return 0;
+  }
+  
+-@@ -8009,6 +8009,8 @@ void wpa_supplicant_deinit(struct wpa_gl
++@@ -8007,6 +8007,8 @@ void wpa_supplicant_deinit(struct wpa_gl
+  
+  	wpas_notify_supplicant_deinitialized(global);
+  
+-- 
+2.34.1
+
