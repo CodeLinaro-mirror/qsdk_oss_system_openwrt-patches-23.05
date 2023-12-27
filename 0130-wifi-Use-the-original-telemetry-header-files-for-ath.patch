@@ -1,0 +1,35 @@
+From b0019c1e113c3ea2181384dd182caed715b152f3 Mon Sep 17 00:00:00 2001
+From: Nagarajan Maran <quic_nmaran@quicinc.com>
+Date: Mon, 11 Dec 2023 18:21:11 +0530
+Subject: [PATCH] wifi: Use the original telemetry header files for ath12k
+ build
+
+The telemetry_agent module is dependent on ath12k module. However
+in ath12k, the header files "telemetry_agent_wifi_driver_if.h" and
+"telemetry_agent_app_if.h" are needed, for ath12k to be built
+successfully. Since these header files are present in the
+telemetry_agent, including them via "EXTRA_CFLAGS", instead of
+having a copy of this file in ath12k build space.
+
+Change-Id: I469714cc3c0adc6436f6bc8c45e345b2e897d5d8
+Signed-off-by: Nagarajan Maran <quic_nmaran@quicinc.com>
+---
+ package/kernel/mac80211/Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
+index 1c1509eef0aa..c1668cb2eb1a 100644
+--- a/package/kernel/mac80211/Makefile
++++ b/package/kernel/mac80211/Makefile
+@@ -403,7 +403,7 @@ endif
+ 
+ MAKE_OPTS:= \
+ 	$(subst -C $(LINUX_DIR),-C "$(PKG_BUILD_DIR)",$(KERNEL_MAKEOPTS)) \
+-	EXTRA_CFLAGS="-I$(PKG_BUILD_DIR)/include -I$(STAGING_DIR)/usr/include/qca-nss-drv -I$(STAGING_DIR)/usr/include/qca-nss-ppe -I$(STAGING_DIR)/usr/include/qca-nss-clients -Wall -Werror -Wno-incompatible-pointer-types -Wno-discarded-qualifiers -Wno-int-conversion" \
++	EXTRA_CFLAGS="-I$(PKG_BUILD_DIR)/include -I$(STAGING_DIR)/usr/include/qca-nss-drv -I$(STAGING_DIR)/usr/include/qca-nss-ppe -I$(STAGING_DIR)/usr/include/qca-nss-clients -I$(TOPDIR)/qca/src/qca-wifi/telemetry_agent/inc/ -Wall -Werror -Wno-incompatible-pointer-types -Wno-discarded-qualifiers -Wno-int-conversion" \
+ 	KLIB_BUILD="$(LINUX_DIR)" \
+ 	MODPROBE=true \
+ 	KLIB=$(TARGET_MODULES_DIR) \
+-- 
+2.34.1
+
