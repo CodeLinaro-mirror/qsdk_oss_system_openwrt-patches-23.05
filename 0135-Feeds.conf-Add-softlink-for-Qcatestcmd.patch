@@ -1,0 +1,24 @@
+From e9a778982400c1da809277e00de163729914d208 Mon Sep 17 00:00:00 2001
+From: Rakila Parveen <quic_rparveen@quicinc.com>
+Date: Wed, 3 Jan 2024 16:26:50 +0530
+Subject: [PATCH] Feeds.conf Add softlink for Qcatestcmd
+
+Change-Id: I3e643ae24baa45768527b7ed693d28b7dde65fff
+Signed-off-by: Rakila Parveen <quic_rparveen@quicinc.com>
+CRs-Fixed: 3697373
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 6dd62427d84f..070d98af1680 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -31,3 +31,4 @@ src-link odd ../qca/feeds/odd
+ src-link qca_lib ../qca/feeds/qca-lib
+ src-link snpe ../qca/feeds/snpe
+ src-link ieee1905_security ../qca/feeds/ieee1905-security
++src-link athtestcmd ../qca/feeds/athtestcmd
+-- 
+2.34.1
+
