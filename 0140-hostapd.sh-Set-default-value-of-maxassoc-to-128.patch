@@ -1,0 +1,32 @@
+From 680f0af685009074ed8fc1695fe3d87986db2dc8 Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Wed, 3 Jan 2024 14:30:05 +0530
+Subject: [PATCH] hostapd.sh: Set default value of maxassoc to 128
+
+Currently default value of maxassoc is set to 0, due to this in hostapd config
+max_num_sta is not present.
+
+Set default value of maxassoc to 128 as max number of sta supported is 128.
+
+Change-Id: Ibaabf89150266d272d6194a77cb977700072c5e4
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ package/network/services/hostapd/files/hostapd.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 7c78482fd771..135ff5277eb4 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -575,7 +575,7 @@ hostapd_set_bss_options() {
+ 
+ 	set_default fils 0
+ 	set_default isolate 0
+-	set_default maxassoc 0
++	set_default maxassoc 128
+ 	set_default max_inactivity 0
+ 	set_default short_preamble 1
+ 	set_default disassoc_low_ack 1
+-- 
+2.34.1
+

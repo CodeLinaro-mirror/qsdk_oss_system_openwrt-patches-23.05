@@ -1,0 +1,92 @@
+From 31c8ff2a5a5e5e9bd1d013f60d59fb1ddfea856d Mon Sep 17 00:00:00 2001
+From: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+Date: Wed, 27 Dec 2023 19:26:49 +0530
+Subject: [PATCH] netsupport: Add support for linux-6.6
+
+Change-Id: I8acf9edf348dd1b3904b4ab3f9d977a56019fa25
+Signed-off-by: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+---
+ package/kernel/linux/modules/fs.mk         | 24 +++++++++++++++-------
+ package/kernel/linux/modules/netsupport.mk |  2 +-
+ 2 files changed, 18 insertions(+), 8 deletions(-)
+
+diff --git a/package/kernel/linux/modules/fs.mk b/package/kernel/linux/modules/fs.mk
+index 1dddebfed736..92540354116b 100644
+--- a/package/kernel/linux/modules/fs.mk
++++ b/package/kernel/linux/modules/fs.mk
+@@ -10,7 +10,7 @@ FS_MENU:=Filesystems
+ define KernelPackage/fs-9p
+   SUBMENU:=$(FS_MENU)
+   TITLE:=Plan 9 Resource Sharing Support
+-  DEPENDS:=+kmod-9pnet
++  DEPENDS:=+kmod-9pnet +LINUX_6_1:kmod-fs-netfs
+   KCONFIG:=\
+ 	CONFIG_9P_FS \
+ 	CONFIG_9P_FS_POSIX_ACL=n \
+@@ -87,10 +87,14 @@ define KernelPackage/fs-smbfs-common
+   SUBMENU:=$(FS_MENU)
+   TITLE:=SMBFS common dependencies support
+   HIDDEN:=1
+-  KCONFIG:=CONFIG_SMBFS_COMMON
++  KCONFIG:=\
++	CONFIG_SMBFS_COMMON@le6.1 \
++	CONFIG_SMBFS@gt6.1
+   FILES:= \
+-	$(LINUX_DIR)/fs/smbfs_common/cifs_arc4.ko \
+-	$(LINUX_DIR)/fs/smbfs_common/cifs_md4.ko
++	$(LINUX_DIR)/fs/smbfs_common/cifs_arc4.ko@le6.1 \
++	$(LINUX_DIR)/fs/smbfs_common/cifs_md4.ko@le6.1 \
++	$(LINUX_DIR)/fs/smb/common/cifs_arc4.ko@gt6.1 \
++	$(LINUX_DIR)/fs/smb/common/cifs_md4.ko@gt6.1
+ endef
+ 
+ define KernelPackage/fs-smbfs-common/description
+@@ -108,7 +112,8 @@ define KernelPackage/fs-cifs
+ 	CONFIG_CIFS_DFS_UPCALL=n \
+ 	CONFIG_CIFS_UPCALL=n
+   FILES:= \
+-	$(LINUX_DIR)/fs/cifs/cifs.ko
++	$(LINUX_DIR)/fs/cifs/cifs.ko@le6.1 \
++	$(LINUX_DIR)/fs/smb/client/cifs.ko@gt6.1
+   AUTOLOAD:=$(call AutoLoad,30,cifs)
+   $(call AddDepends/nls)
+   DEPENDS+= \
+@@ -124,7 +129,9 @@ define KernelPackage/fs-cifs
+     +kmod-crypto-des \
+     +kmod-asn1-decoder \
+     +kmod-oid-registry \
+-    +kmod-dnsresolver
++    +kmod-dnsresolver \
++    +kmod-fs-netfs \
++    +kmod-fs-ksmbd
+ endef
+ 
+ define KernelPackage/fs-cifs/description
+@@ -371,7 +378,10 @@ define KernelPackage/fs-ksmbd
+ 	CONFIG_SMB_SERVER_SMBDIRECT=n \
+ 	CONFIG_SMB_SERVER_CHECK_CAP_NET_ADMIN=n \
+ 	CONFIG_SMB_SERVER_KERBEROS5=n
+-  FILES:=$(LINUX_DIR)/fs/ksmbd/ksmbd.ko
++  FILES:= \
++	 $(LINUX_DIR)/fs/ksmbd/ksmbd.ko@le6.1 \
++	 $(LINUX_DIR)/fs/nls/nls_ucs2_utils.ko@gt6.1 \
++	 $(LINUX_DIR)/fs/smb/server/ksmbd.ko@gt6.1
+   AUTOLOAD:=$(call AutoLoad,41,ksmbd)
+ endef
+ 
+diff --git a/package/kernel/linux/modules/netsupport.mk b/package/kernel/linux/modules/netsupport.mk
+index 326a5ace2de7..6a1c9f363630 100644
+--- a/package/kernel/linux/modules/netsupport.mk
++++ b/package/kernel/linux/modules/netsupport.mk
+@@ -992,7 +992,7 @@ endef
+ $(eval $(call KernelPackage,bpf-test))
+ 
+ 
+-SCHED_MODULES_EXTRA = sch_codel sch_dsmark sch_gred sch_multiq sch_sfq sch_teql sch_fq act_pedit act_simple act_csum em_cmp em_nbyte em_meta em_text
++SCHED_MODULES_EXTRA = sch_codel sch_gred sch_multiq sch_sfq sch_teql sch_fq act_pedit act_simple act_csum em_cmp em_nbyte em_meta em_text
+ SCHED_FILES_EXTRA = $(foreach mod,$(SCHED_MODULES_EXTRA),$(LINUX_DIR)/net/sched/$(mod).ko)
+ 
+ define KernelPackage/sched
+-- 
+2.34.1
+
