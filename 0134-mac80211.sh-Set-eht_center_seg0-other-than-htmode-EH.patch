@@ -1,0 +1,45 @@
+From e6b47aaedd89c8002463d0f7f5c3820746dbe320 Mon Sep 17 00:00:00 2001
+From: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+Date: Wed, 3 Jan 2024 15:17:53 +0530
+Subject: [PATCH] mac80211.sh: Set eht_center_seg0 other than htmode EHT320
+
+eht_oper_centr_freq_seg0_idx hostapd config is added twice in the
+hostapd configuration file.
+The first occurrence of eht_oper_centr_freq_seg0_idx holds the
+configured center frequency (ccfs) in the hostapd configuration file.
+
+The second occurrence of eht_oper_centr_freq_seg0_idx holds the
+eht_center_seg0's value instead of configured center frequency (ccfs)
+which is incorrect.
+
+Fix this issue by setting the value for eht_center_seg0 as per
+the configured ccfs value or idx value.
+
+Change-Id: Ie951f165b983e4353acac23d4b91811646bcf323
+Signed-off-by: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh    | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index f957d6a84499..76bb7c2dcab9 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -342,12 +342,11 @@ mac80211_hostapd_setup_base() {
+ 			vht_oper_chwidth=2
+ 			vht_center_seg0=$idx
+ 			idx="$(mac80211_get_seg0 "320")"
+-			eht_center_seg0=$idx
+ 			enable_ac=1
+ 			if [ -n $ccfs ] && [ $ccfs -gt 0 ]; then
+-				append base_cfg "eht_oper_centr_freq_seg0_idx=$ccfs" "$N"
++				eht_center_seg0="$ccfs"
+ 			elif [ -z $ccfs ] || [ "$ccfs" -eq "0" ]; then
+-				append base_cfg "eht_oper_centr_freq_seg0_idx=$idx" "$N"
++				eht_center_seg0="$idx"
+ 			fi
+ 		;;
+ 	esac
+-- 
+2.34.1
+

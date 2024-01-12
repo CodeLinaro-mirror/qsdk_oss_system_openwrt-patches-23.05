@@ -1,0 +1,27 @@
+From 877d3e67a7664699a092dcca02c8c298042ffd11 Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <quic_amosam@quicinc.com>
+Date: Wed, 27 Dec 2023 19:21:26 +0530
+Subject: [PATCH 1/2] Revert "mac80211: fix not set noscan option for
+ wpa_supplicant"
+
+This reverts commit 2ef625e7696058208e129087d155ce65b10a3109.
+---
+ package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 1bf4db6e5f05..860609305f45 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -940,7 +940,7 @@ mac80211_setup_supplicant() {
+ 	if [ "$mode" = "sta" ]; then
+ 		wpa_supplicant_add_network "$ifname"
+ 	else
+-		wpa_supplicant_add_network "$ifname" "$freq" "$htmode" "$hostapd_noscan"
++		wpa_supplicant_add_network "$ifname" "$freq" "$htmode" "$noscan"
+ 	fi
+ 
+ 	wpa_supplicant_add_interface "$ifname" "$mode"
+-- 
+2.34.1
+

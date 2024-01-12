@@ -1,0 +1,38 @@
+From 8222372efcc28bdbe6d98fb570f53beaa761bd3d Mon Sep 17 00:00:00 2001
+From: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+Date: Tue, 19 Dec 2023 20:36:26 +0530
+Subject: [PATCH] gpio-button-hotplug: Fix build with linux-6.6
+
+Error snippet:
+ error: implicit declaration of function 'devm_gpiod_get_from_of_node';
+ did you mean 'devm_gpiod_get_array_optional'? [-Werror=implicit-function-declaration]
+  541 |                         bdata->gpiod = devm_gpiod_get_from_of_node(dev,
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                        devm_gpiod_get_array_optional
+
+Change-Id: If0c4cbebd7631b23d8a5ef2b68e2e4a7bb3435b5
+Signed-off-by: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+---
+ package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c b/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c
+index 522085bb2fa2..3ce70f939665 100644
+--- a/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c
++++ b/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c
+@@ -538,8 +538,12 @@ static int gpio_keys_button_probe(struct platform_device *pdev,
+ 			struct device_node *child =
+ 				of_get_next_child(dev->of_node, prev);
+ 
++#if LINUX_VERSION_CODE < KERNEL_VERSION(6,6,0)
+ 			bdata->gpiod = devm_gpiod_get_from_of_node(dev,
+ 				child, "gpios", 0, GPIOD_IN, desc);
++#else
++			bdata->gpiod = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_LOW);
++#endif
+ 
+ 			prev = child;
+ 		}
+-- 
+2.34.1
+

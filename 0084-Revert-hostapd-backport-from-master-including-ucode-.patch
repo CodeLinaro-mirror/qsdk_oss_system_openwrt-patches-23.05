@@ -979,7 +979,7 @@ index 7b94709e204a..287a70c80e31 100644
  
  PKG_NAME:=hostapd
 -PKG_RELEASE:=3
-+PKG_RELEASE:=1.2
++PKG_RELEASE:=6
  
  PKG_SOURCE_URL:=http://w1.fi/hostap.git
  PKG_SOURCE_PROTO:=git

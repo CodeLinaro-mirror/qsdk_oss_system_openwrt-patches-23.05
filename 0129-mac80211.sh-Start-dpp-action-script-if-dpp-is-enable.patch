@@ -1,0 +1,29 @@
+From 0f0186fd0dffda5cb2e499d38df19c1a96a2fb2b Mon Sep 17 00:00:00 2001
+From: Arunpandi Kannan <quic_arunpand@quicinc.com>
+Date: Wed, 13 Dec 2023 00:38:24 +0530
+Subject: [PATCH] mac80211.sh: Start dpp action script if dpp is enabled
+
+Start the DPP action script if DPP config is enabled
+to handle the dpp configs, and apply it in interfaces.
+
+Change-Id: I41e521285f8637ca7dd9962be1f82b6d48355c1d
+Signed-off-by: Arunpandi Kannan <quic_arunpand@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 7a12913810f4..2c82490d4949 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1962,6 +1962,7 @@ drv_mac80211_setup() {
+ 				/usr/sbin/hostapd -B -P /var/run/wifi-$device.pid $config_files
+ 			fi
+ 		fi
++		hostapd_dpp_action $ifname
+ 
+ 	}
+ 	uci -q -P /var/state set wireless.${device}.aplist="${NEWAPLIST}"
+-- 
+2.34.1
+

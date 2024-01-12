@@ -1,0 +1,42 @@
+From 5843c44b793a04f2b25c3ee0f467bcb92e9ffd59 Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <quic_amosam@quicinc.com>
+Date: Wed, 27 Dec 2023 19:15:27 +0530
+Subject: [PATCH 4/9] Revert "hostapd: fix broke noscan option for mesh"
+
+This reverts commit c9e8453de705818f45e306135b2ab6ce77ee8da3.
+---
+ package/network/services/hostapd/Makefile                     | 2 +-
+ .../network/services/hostapd/patches/301-mesh-noscan.patch    | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index f46c6275ef62..73ec5e198dad 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -5,7 +5,7 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=hostapd
+-PKG_RELEASE:=6
++PKG_RELEASE:=5
+ 
+ PKG_SOURCE_URL:=http://w1.fi/hostap.git
+ PKG_SOURCE_PROTO:=git
+diff --git a/package/network/services/hostapd/patches/301-mesh-noscan.patch b/package/network/services/hostapd/patches/301-mesh-noscan.patch
+index 0e654febd578..6b5416f0ea57 100644
+--- a/package/network/services/hostapd/patches/301-mesh-noscan.patch
++++ b/package/network/services/hostapd/patches/301-mesh-noscan.patch
+@@ -24,8 +24,8 @@
+  			   frequency);
+  		goto out_free;
+  	}
+-+	if (conf->noscan)
+-+		ssid->noscan = 1;
+++	if (ssid->noscan)
+++		conf->noscan = 1;
+  
+  	if (ssid->mesh_basic_rates == NULL) {
+  		/*
+-- 
+2.34.1
+

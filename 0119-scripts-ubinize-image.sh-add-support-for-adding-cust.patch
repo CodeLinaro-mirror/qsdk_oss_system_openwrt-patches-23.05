@@ -1,0 +1,74 @@
+From 5421b482714edc2c43862d2109a6ab80644fa8f7 Mon Sep 17 00:00:00 2001
+From: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+Date: Mon, 18 Dec 2023 20:18:51 +0530
+Subject: [PATCH] scripts/ubinize-image.sh: add support for adding custom
+ volume name
+
+Change-Id: If1e9e53fe2391b4532f52e18255a2befa4c96d36
+Signed-off-by: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+---
+ include/image-commands.mk |  2 +-
+ scripts/ubinize-image.sh  | 12 ++++++++++--
+ 2 files changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/include/image-commands.mk b/include/image-commands.mk
+index dc6ee6e7c160..975f0f183b33 100644
+--- a/include/image-commands.mk
++++ b/include/image-commands.mk
+@@ -138,7 +138,7 @@ define Build/append-ubi
+ 		$(if $(UBOOTENV_IN_UBI),--uboot-env) \
+ 		$(if $(KERNEL_IN_UBI),--kernel $(IMAGE_KERNEL)) \
+ 		$(foreach part,$(UBINIZE_PARTS),--part $(part)) \
+-		--rootfs $(IMAGE_ROOTFS) \
++		--rootfs $(IMAGE_ROOTFS) $(1) \
+ 		$@.tmp \
+ 		-p $(BLOCKSIZE:%k=%KiB) -m $(PAGESIZE) \
+ 		$(if $(SUBPAGESIZE),-s $(SUBPAGESIZE)) \
+diff --git a/scripts/ubinize-image.sh b/scripts/ubinize-image.sh
+index 323eae547abc..8c317ebdf269 100755
+--- a/scripts/ubinize-image.sh
++++ b/scripts/ubinize-image.sh
+@@ -6,7 +6,9 @@ part=""
+ ubootenv=""
+ ubinize_param=""
+ kernel=""
++kernel_volname="kernel"
+ rootfs=""
++rootfs_volname="rootfs"
+ outfile=""
+ err=""
+ ubinize_seq=""
+@@ -77,7 +79,7 @@ ubilayout() {
+ 			rootsize="$( round_up "$( stat -c%s "$2" )" 1024 )"
+ 			;;
+ 		esac
+-		ubivol $vol_id rootfs "$2" "$autoresize" "$rootsize"
++		ubivol $vol_id "$rootfs_volname" "$2" "$autoresize" "$rootsize"
+ 
+ 		vol_id=$(( $vol_id + 1 ))
+ 		[ "$rootfs_type" = "ubifs" ] || ubivol $vol_id rootfs_data "" 1
+@@ -109,6 +111,12 @@ while [ "$1" ]; do
+ 		shift
+ 		continue
+ 		;;
++	"--rootfs_volname")
++		rootfs_volname="$2"
++		shift
++		shift
++		continue
++		;;
+ 	"--part")
+ 		parts="$parts $2"
+ 		shift
+@@ -130,7 +138,7 @@ while [ "$1" ]; do
+ done
+ 
+ if [ ! -r "$rootfs" -a ! -r "$kernel" -a ! "$outfile" ]; then
+-	echo "syntax: $0 [--uboot-env] [--part <name>=<file>] [--kernel kernelimage] [--rootfs rootfsimage] out [ubinize opts]"
++	echo "syntax: $0 [--uboot-env] [--part <name>=<file>] [--kernel kernelimage] [--rootfs rootfsimage] [--rootfs_volname rootfs_volname] out [ubinize opts]"
+ 	exit 1
+ fi
+ 
+-- 
+2.34.1
+

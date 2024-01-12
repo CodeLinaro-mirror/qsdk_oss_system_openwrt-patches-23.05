@@ -1,0 +1,39 @@
+From c2738537b7226f19727f8e2e88f4f82b766f76e5 Mon Sep 17 00:00:00 2001
+From: Saravanakumar Duraisamy <quic_saradura@quicinc.com>
+Date: Wed, 27 Dec 2023 17:55:11 +0530
+Subject: [PATCH] mac80211.sh: Added pre and post wifi updown stub api
+
+proprietary driver added some pre and post api calling in wifi
+script which not available in upstream mac script which
+cause error message during wifi up/down.
+
+Added stub api to avoid script error.
+
+Change-Id: I503270498de90265c323a4b8b5a10e80695bd594
+Signed-off-by: Saravanakumar Duraisamy <quic_saradura@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/wifi/mac80211.sh | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index 2f831f21643c..d2b649772aa6 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -288,6 +288,14 @@ update_mld_vap_details() {
+ 	echo "sta_radio=$sta_radio sta_vaps_count=$sta_vaps_count" >> $MLD_VAP_DETAILS
+ }
+ 
++pre_wifi_updown() {
++	:
++}
++
++post_wifi_updown() {
++	:
++}
++
+ check_mac80211_device() {
+ 	local device="$1"
+ 	local path="$2"
+-- 
+2.34.1
+

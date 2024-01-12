@@ -1,0 +1,26 @@
+From 269a4c520502d988c5f75b02476407f8c7db895a Mon Sep 17 00:00:00 2001
+From: Ramkishan Gurjar <quic_rgurjar@quicinc.com>
+Date: Wed, 20 Dec 2023 16:56:29 +0530
+Subject: [PATCH] feeds.conf: add src link for NSS
+
+Change-Id: I1dc147c8e425890e6e22d35f869d74f23ea55bf0
+Signed-off-by: Ramkishan Gurjar <rgurjar@qti.qualcomm.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 0d37c6126d47..f3206979ec13 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -9,6 +9,7 @@ src-link networking ../qca/feeds/networking
+ src-link nss_flowid ../qca/feeds/nss-flowid
+ src-link nss_prop ../qca/feeds/nss-prop
+ src-link nss_host ../qca/feeds/nss-host
++src-link nss ../qca/feeds/nss
+ src-link ssdk ../qca/feeds/ssdk
+ src-link wifi_debug_tools ../qca/feeds/wifi-debug-tools
+ src-link wifi_fw_headers ../qca/feeds/wifi-fw-headers
+-- 
+2.34.1
+
