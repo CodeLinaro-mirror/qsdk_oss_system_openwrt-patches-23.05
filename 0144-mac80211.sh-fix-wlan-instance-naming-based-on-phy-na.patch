@@ -1,0 +1,40 @@
+From 28d8b3729bfbe8760fa2a08327239e74a4e957cc Mon Sep 17 00:00:00 2001
+From: Aishwarya R <quic_aisr@quicinc.com>
+Date: Tue, 2 Jan 2024 17:52:46 +0530
+Subject: [PATCH] mac80211.sh: fix wlan instance naming based on phy name index
+
+During vap creation, wlan instance naming taken based on
+the phy naming index. As phy naming convention is changed
+from phyX to phy0X considering last index to create vap.
+
+Change-Id: Ib6212ad671da30681fab097faad306f87948011d
+Signed-off-by: Aishwarya R <quic_aisr@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index b265defda6f8..43e83e401fc5 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1039,7 +1039,7 @@ mac80211_prepare_vif() {
+ 				break;
+ 			fi
+ 		done
+-		[ -n "$ifname" ] || ifname="wlan${phy#phy}${if_idx:+-$if_idx}"
++		[ -n "$ifname" ] || ifname="wlan${phy:0-1}${if_idx:+-$if_idx}"
+ 	fi
+ 
+ 	if_idx=$((${if_idx:-0} + 1))
+@@ -1993,7 +1993,7 @@ drv_mac80211_setup() {
+ 		if [ "$is_sphy_mband" -eq 1 ]; then
+ 			dev_wlan="wlan$((${device:5:1} + ${device:11:1}))"
+ 		else
+-			dev_wlan="wlan${phy#phy}"
++			dev_wlan="wlan${phy:0-1}"
+ 		fi
+ 
+ 		if [ -z "$is_sphy_mband" ] || [ "$hostapd_add_bss" -eq 1 ]; then
+-- 
+2.34.1
+
