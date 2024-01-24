@@ -1,0 +1,58 @@
+From d0ed3ad70e01ae0c4ef4c204da1c01a3fa9a8a19 Mon Sep 17 00:00:00 2001
+From: Feng Pei <quic_fpei@quicinc.com>
+Date: Wed, 10 Jan 2024 18:47:25 +0800
+Subject: [PATCH] hostapd: Makefile:Fix MACsec package install conflicts
+
+Change-Id: Ibf6c70c63bf2e85f0c85f66ed919c29b5f88ccc7
+Signed-off-by: Feng Pei <quic_fpei@quicinc.com>
+(cherry picked from commit ab1d0bdaa199e782ba5960bfd1ea544fe596cd43)
+---
+ package/network/services/hostapd/Makefile | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index 473b79c21fdb..2593dcaa7e9d 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -182,6 +182,8 @@ define Package/hostapd-macsec
+ $(call Package/hostapd/Default,$(1))
+   TITLE+= (macsec)
+   DEPENDS+= @TARGET_ipq||TARGET_ipq50xx||TARGET_ipq60xx||TARGET_ipq95xx||TARGET_ipq53xx||TARGET_ipq807x +kmod-qca-nss-macsec +libopenssl
++  PROVIDES:=hostapd-macsec
++  CONFLICTS:=
+   VARIANT:=macsec
+ endef
+ 
+@@ -454,6 +456,7 @@ define Package/wpa-supplicant-macsec
+ $(call Package/wpa-supplicant/Default,$(1))
+   TITLE:=WPA Supplicant (MACSEC)
+   DEPENDS+= @TARGET_ipq||TARGET_ipq50xx||TARGET_ipq60xx||TARGET_ipq95xx||TARGET_ipq53xx||TARGET_ipq807x +kmod-qca-nss-macsec +libopenssl
++  PROVIDES:=wpa-supplicant-macsec
+   CONFLICTS:=
+   VARIANT:=supplicant-macsec
+ endef
+@@ -843,7 +846,6 @@ $(eval $(call BuildPackage,hostapd-mini))
+ $(eval $(call BuildPackage,hostapd-openssl))
+ $(eval $(call BuildPackage,hostapd-wolfssl))
+ $(eval $(call BuildPackage,hostapd-mbedtls))
+-$(eval $(call BuildPackage,hostapd-macsec))
+ $(eval $(call BuildPackage,wpad))
+ $(eval $(call BuildPackage,wpad-mesh-openssl))
+ $(eval $(call BuildPackage,wpad-mesh-wolfssl))
+@@ -866,10 +868,11 @@ $(eval $(call BuildPackage,wpa-supplicant-p2p))
+ $(eval $(call BuildPackage,wpa-supplicant-openssl))
+ $(eval $(call BuildPackage,wpa-supplicant-wolfssl))
+ $(eval $(call BuildPackage,wpa-supplicant-mbedtls))
+-$(eval $(call BuildPackage,wpa-supplicant-macsec))
+ $(eval $(call BuildPackage,wpa-cli))
+ $(eval $(call BuildPackage,hostapd-utils))
+ $(eval $(call BuildPackage,eapol-test))
+ $(eval $(call BuildPackage,eapol-test-openssl))
+ $(eval $(call BuildPackage,eapol-test-wolfssl))
+ $(eval $(call BuildPackage,eapol-test-mbedtls))
++$(eval $(call BuildPackage,hostapd-macsec))
++$(eval $(call BuildPackage,wpa-supplicant-macsec))
+\ No newline at end of file
+-- 
+2.34.1
+
