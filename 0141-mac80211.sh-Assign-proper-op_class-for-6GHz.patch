@@ -1,0 +1,39 @@
+From b96b64d00fff20f9f3cacc36cd66dbf74f51f5ba Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Tue, 23 Jan 2024 15:41:27 +0530
+Subject: [PATCH] mac80211.sh: Assign proper op_class for 6GHz
+
+Currently, 6GHz interface is not coming up in HE20/EHT20 in channel 2.
+This is because op_class value is not correct.
+
+To resolve this issue, assign proper op_class.
+
+Change-Id: I0c16f32bdde6ae5bd4075386caf74e992b800cca
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+(cherry picked from commit 0b38825f897ec05e93ede195e3b39d35b52e30a4)
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index d3a62d394e59..5cbada8d7a48 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -360,7 +360,13 @@ mac80211_hostapd_setup_base() {
+ 	[ "$band" = "6g" ] && {
+ 		op_class=
+ 		case "$htmode" in
+-			HE20|EHT20) op_class=131;;
++			HE20|EHT20)
++				if [ "$freq" == "5935" ]; then
++					op_class=136
++				else
++					op_class=131
++				fi
++			;;
+ 			EHT320) op_class=137;;
+ 			HE*|EHT*) op_class=$((132 + $eht_oper_chwidth))
+ 		esac
+-- 
+2.34.1
+
