@@ -1,0 +1,37 @@
+From 60f9cbb637bccd53211aaa1afdda861dcc5465ec Mon Sep 17 00:00:00 2001
+From: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+Date: Mon, 22 Jan 2024 19:55:01 +0530
+Subject: [PATCH] wifi: mac80211.sh: Adding condition to stop infinite loop
+
+There is workaround where loop is continued after the invalid case but
+failed to increment the bandidx in the script which caused the AP to
+hold procd for so long. This results in failure in the
+firmware loading during insmod of ath12k module. This invokes firmware
+timeout of 60 seconds which eventually fails the coldboot and trigger
+the kernel stack corruption.
+
+Change-Id: I068813b1d4a62157e516f846c0851ccd5c47fb5e
+Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/wifi/mac80211.sh | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index 2286e9803bbb..e8f970afb410 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -601,7 +601,10 @@ detect_mac80211() {
+ 			macaddr="$(cat /sys/class/ieee80211/${dev}/macaddress)"
+ 
+ 			# work around phy rename related race condition
+-			[ -n "$path" -o -n "$macaddr" ] || continue
++			if ! [ -n "$path" ] || ! [ -n "$macaddr" ]; then
++				bandidx=$((bandidx + 1))
++				continue
++			fi
+ 
+ 			found=
+ 			config_foreach check_mac80211_device wifi-device "$path" "$macaddr"
+-- 
+2.34.1
+

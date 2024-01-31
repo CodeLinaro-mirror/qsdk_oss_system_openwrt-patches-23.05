@@ -1,0 +1,30 @@
+From c02912d40772fa4f1cdb01dc90dfe73fd6df7cb2 Mon Sep 17 00:00:00 2001
+From: Nithyanantham Paramasivam <quic_nithp@quicinc.com>
+Date: Tue, 19 Dec 2023 10:37:26 +0530
+Subject: [PATCH] Makefile: Copy ath_fse.h to staging dir
+
+Fse feature requires ath_fse.h to be used by both nss-ecm and ath module.
+This file is created by ath module and copy to staging dir to get accessed by
+nss-ecm module
+
+Change-Id: I6a9c92a9fdface911e051c5f7f6a25de8241fd92
+Signed-off-by: Nithyanantham Paramasivam <quic_nithp@quicinc.com>
+---
+ package/kernel/mac80211/Makefile | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
+index c1668cb2eb1a..63e3ca3cfb7d 100644
+--- a/package/kernel/mac80211/Makefile
++++ b/package/kernel/mac80211/Makefile
+@@ -538,6 +538,7 @@ endef
+ define KernelPackage/ath/install
+ 	$(INSTALL_DIR) $(STAGING_DIR)/usr/include/
+ 	$(CP) $(PKG_BUILD_DIR)/include/ath/ath_sawf.h $(STAGING_DIR)/usr/include/
++	$(CP) $(PKG_BUILD_DIR)/include/ath/ath_fse.h $(STAGING_DIR)/usr/include/
+ endef
+ 
+ define KernelPackage/ath11k/install
+-- 
+2.34.1
+
