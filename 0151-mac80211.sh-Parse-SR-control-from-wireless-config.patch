@@ -1,0 +1,40 @@
+From ede83eaa5582a01c7457df825fadd592eee3a1d1 Mon Sep 17 00:00:00 2001
+From: Vignesh C <quic_vignc@quicinc.com>
+Date: Mon, 29 Jan 2024 22:17:46 +0530
+Subject: [PATCH] mac80211.sh: Parse SR control from wireless config
+
+It is seen that SR control is not getting parsed from wireless
+config since it is been defined as bool instead of int.
+
+Because of this SR control is getting set wrongly and seeing
+Non-SRG feature getting completely broken.
+
+Change-Id: Ia0ceb4ebd36bd5f5b5ecaf0a330a6348a61d6185
+Signed-off-by: Vignesh C <quic_vignc@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index d3a62d394e59..04cd9b0685c2 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -53,7 +53,6 @@ drv_mac80211_init_device_config() {
+ 		htc_vht \
+ 		rx_antenna_pattern \
+ 		tx_antenna_pattern \
+-		he_spr_sr_control \
+ 		he_spr_psr_enabled \
+ 		he_bss_color_enabled \
+ 		he_twt_required \
+@@ -73,6 +72,7 @@ drv_mac80211_init_device_config() {
+ 		rx_stbc \
+ 		tx_stbc \
+ 		he_bss_color \
++		he_spr_sr_control \
+ 		he_spr_non_srg_obss_pd_max_offset \
+ 		ru_punct_bitmap \
+ 		ru_punct_acs_threshold \
+-- 
+2.34.1
+
