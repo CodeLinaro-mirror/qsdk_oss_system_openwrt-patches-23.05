@@ -1,0 +1,32 @@
+From ce860cf70d4a94e148a8e2d9b85974f6b254f306 Mon Sep 17 00:00:00 2001
+From: Poovendhan Selvaraj <quic_poovendh@quicinc.com>
+Date: Wed, 17 Jan 2024 14:11:11 +0530
+Subject: [PATCH] platform_drivers: Enable DM Crypt Driver
+
+Change-Id: I1df3f213f6637a3f2057f39b0bef3e2195f242c0
+Signed-off-by: Poovendhan Selvaraj <quic_poovendh@quicinc.com>
+(cherry picked from commit fba4696e02831fbf05f1daa50dc0807426c07a57)
+---
+ package/kernel/linux/modules/block.mk | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/package/kernel/linux/modules/block.mk b/package/kernel/linux/modules/block.mk
+index 09bb4fa7ed7e..e9cd914b696f 100644
+--- a/package/kernel/linux/modules/block.mk
++++ b/package/kernel/linux/modules/block.mk
+@@ -220,11 +220,10 @@ define KernelPackage/dm
+ 	CONFIG_DM_LOG_USERSPACE=n \
+ 	CONFIG_MD=y \
+ 	CONFIG_BLK_DEV_DM=y \
+-	CONFIG_DM_CRYPT \
++	CONFIG_DM_CRYPT=y \
+ 	CONFIG_DM_MIRROR
+   FILES:= \
+     $(LINUX_DIR)/drivers/md/dm-mod.ko \
+-    $(LINUX_DIR)/drivers/md/dm-crypt.ko \
+     $(LINUX_DIR)/drivers/md/dm-log.ko \
+     $(LINUX_DIR)/drivers/md/dm-mirror.ko \
+     $(LINUX_DIR)/drivers/md/dm-region-hash.ko
+-- 
+2.34.1
+
