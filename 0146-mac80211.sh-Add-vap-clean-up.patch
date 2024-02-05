@@ -1,0 +1,38 @@
+From 1ffe020f8cecf1f8159ba15e40c738c75a5c88a3 Mon Sep 17 00:00:00 2001
+From: Balamurugan Ramar <quic_bramar@quicinc.com>
+Date: Thu, 1 Feb 2024 16:41:43 +0530
+Subject: [PATCH] mac80211.sh: Add vap clean up
+
+vap clean up is not happening with the new condition added after
+package upgrade. Due to this, vaps are not up properly. Removed
+the condition check that compares the old ap list and new ap list
+to fix this issue.
+
+Fixes: c21b308cfe35c(Revert "hostapd: backport from master,
+including ucode based reload support")
+
+Change-Id: Ia2d86fa848d2a0d707aafe50cfc45c0c06500415
+Signed-off-by: Balamurugan Ramar <quic_bramar@quicinc.com>
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh    | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 106ab8cf3b1c..2eb5e2c5aa27 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1950,9 +1950,8 @@ drv_mac80211_setup() {
+ 
+ 	NEW_MD5=$(test -e "${hostapd_conf_file}" && md5sum ${hostapd_conf_file})
+ 	OLD_MD5=$(uci -q -P /var/state get wireless._${phy}.md5)
+-	if [ "${NEWAPLIST}" != "${OLDAPLIST}" ]; then
+-		mac80211_vap_cleanup hostapd "${OLDAPLIST}"
+-	fi
++
++	mac80211_vap_cleanup hostapd "${OLDAPLIST}"
+ 
+ 	NEWSTALIST=
+ 	NEWUMLIST=
+-- 
+2.34.1
+
