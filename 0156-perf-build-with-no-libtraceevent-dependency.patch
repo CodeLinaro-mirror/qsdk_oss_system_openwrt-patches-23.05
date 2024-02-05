@@ -1,0 +1,41 @@
+From 0e5abd8acbf1ff34057d85bed431ff718e5b5c94 Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Wed, 10 Jan 2024 00:47:16 +0530
+Subject: [PATCH] perf: build with no libtraceevent dependency
+
+mention the required macro explicitly to avoid building
+perf with libtraceevent in Linux v6.6 and add libstdcpp
+dependency to resolve build failures.
+
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+Change-Id: Ic3a05371013916c223fe7e53cdf7c41954779e53
+---
+ package/devel/perf/Makefile | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/package/devel/perf/Makefile b/package/devel/perf/Makefile
+index f9573c4150fe..d53630806585 100644
+--- a/package/devel/perf/Makefile
++++ b/package/devel/perf/Makefile
+@@ -28,7 +28,7 @@ define Package/perf
+   SECTION:=devel
+   CATEGORY:=Development
+   DEPENDS:= +libelf +libdw +PACKAGE_libunwind:libunwind +libpthread +librt +objdump @!IN_SDK @KERNEL_PERF_EVENTS \
+-	    +PACKAGE_libbfd:libbfd +PACKAGE_libopcodes:libopcodes
++	    +PACKAGE_libbfd:libbfd +PACKAGE_libopcodes:libopcodes +libstdcpp
+   TITLE:=Linux performance monitoring tool
+   VERSION:=$(LINUX_VERSION)-$(PKG_RELEASE)
+   URL:=http://www.kernel.org
+@@ -65,7 +65,8 @@ MAKE_FLAGS = \
+ 	$(if $(findstring c,$(OPENWRT_VERBOSE)),V=1,V='') \
+ 	WERROR=0 \
+ 	O=$(PKG_BUILD_DIR) \
+-	prefix=/usr
++	prefix=/usr \
++	NO_LIBTRACEEVENT=1
+ 
+ define Build/Compile
+ 	+$(MAKE_FLAGS) $(MAKE) $(PKG_JOBS) \
+-- 
+2.34.1
+
