@@ -1,0 +1,34 @@
+From 9faf6a3c842cc3eec69438e2e8e13c68d9811fab Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Thu, 25 Jan 2024 15:58:09 +0530
+Subject: [PATCH] mac80211.sh: Fix multiple bssid for HE htmode
+
+Currently when we try to enable multiple mbssid in 2G and 5G with He mode,
+interfaces are not coming up.
+
+This is because we are not adding multiple_bssid for HE, both HE and EHT allows
+multiple bssid, but in EHT we don't support it on lower bands (2.4/5GHz) hence
+the script restricts it.
+
+Change-Id: I413659c8209cbde5e55f6a77cd164e17ee5e4ff9
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index bb6886b495f8..e23ea2ff494c 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -609,7 +609,7 @@ mac80211_hostapd_setup_base() {
+ 			fi
+ 		fi
+ 
+-		if [[ $htmode == "EHT"* ]] || [ "$is_6ghz" == "1" ]; then
++		if [[ $htmode == "HE"* ]] || [ "$is_6ghz" == "1" ]; then
+ 			if [ "$has_ap" -gt 1 ]; then
+ 				[ -n $multiple_bssid ] && [ $multiple_bssid -gt 0 ] && ([ -z $ema ] || ([ -n $ema ] && [ $ema -eq 0 ])) && append base_cfg "mbssid=1" "$N"
+ 				[ -n $ema ] && [ $ema -gt 0 ] && append base_cfg "mbssid=2" "$N" && append base_cfg "ema=1" "$N"
+-- 
+2.34.1
+
