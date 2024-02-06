@@ -1,0 +1,70 @@
+From 76345f276db5a78b20c866a0d484a08922f82ed9 Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Tue, 9 Jan 2024 14:53:32 +0530
+Subject: [PATCH] mac80211.sh: Add support for random he bss color
+
+Currently he bss color value is set to 128 by default in hostapd config.
+This value is not correct and should be less than 63.
+
+Add bss color calculation using /dev/urandom to use random and supported values.
+
+Change-Id: Ibcb5a6180aa592ed899af9eb7eca12da345d813c
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh      | 18 +++++++++++++++---
+ 1 file changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 106ab8cf3b1c..e2ab62c5345f 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -25,6 +25,8 @@ NEWUMLIST=
+ OLDUMLIST=
+ 
+ hostapd_started=
++bss_color=
++enable_color=
+ 
+ drv_mac80211_init_device_config() {
+ 	hostapd_common_add_device_config
+@@ -71,7 +73,6 @@ drv_mac80211_init_device_config() {
+ 		eht_ulmumimo_320mhz \
+ 		rx_stbc \
+ 		tx_stbc \
+-		he_bss_color \
+ 		he_spr_sr_control \
+ 		he_spr_non_srg_obss_pd_max_offset \
+ 		ru_punct_bitmap \
+@@ -512,7 +513,6 @@ mac80211_hostapd_setup_base() {
+ 			he_spr_sr_control:3 \
+ 			he_spr_psr_enabled:0 \
+ 			he_spr_non_srg_obss_pd_max_offset:0 \
+-			he_bss_color:128 \
+ 			he_bss_color_enabled:1 \
+ 			he_ul_mumimo \
+ 			eht_ulmumimo_80mhz \
+@@ -596,8 +596,20 @@ mac80211_hostapd_setup_base() {
+ 			append base_cfg "he_ul_mumimo=-1" "$N"
+ 		fi
+ 
++		#If he_bss_color_enabled is set to zero by default, handle
++		#enable_color accordingly. he_bss_color will not work in this case.
+ 		if [ "$he_bss_color_enabled" -gt 0 ]; then
+-			append base_cfg "he_bss_color=$he_bss_color" "$N"
++			config_get enable_color mac80211 enable_color 1
++			if [ "$enable_color" -eq 1 ]; then
++				bss_color=$(head -1 /dev/urandom | tr -dc '0-9' | head -c2)
++				[ -z "$bss_color" ] && bss_color=0
++				[ "$bss_color" != "0" ] && bss_color=${bss_color#0}
++				bss_color=$((bss_color % 63))
++				bss_color=$((bss_color + 1))
++				append base_cfg "he_bss_color=$bss_color" "$N"
++			fi
++
++
+ 			[ "$he_spr_non_srg_obss_pd_max_offset" -gt 0 ] && { \
+ 				append base_cfg "he_spr_non_srg_obss_pd_max_offset=$he_spr_non_srg_obss_pd_max_offset" "$N"
+ 				he_spr_sr_control=$((he_spr_sr_control | (1 << 2)))
+-- 
+2.34.1
+
