@@ -1,0 +1,29 @@
+From fd6218271d414bc30ea27b603e43c7a281e77c4b Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Mon, 5 Feb 2024 15:07:07 +0530
+Subject: [PATCH] strace: add support to add Linux v6.6 as CFLAGS
+
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+Change-Id: I208102af273d8ed87e0b9e1eb9fdd5fd5139e202
+---
+ package/devel/strace/Makefile | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/package/devel/strace/Makefile b/package/devel/strace/Makefile
+index 9400608cddfa..3676253e1c51 100644
+--- a/package/devel/strace/Makefile
++++ b/package/devel/strace/Makefile
+@@ -33,6 +33,10 @@ include $(INCLUDE_DIR)/nls.mk
+ 
+ HOST_CFLAGS += -I$(LINUX_DIR)/user_headers/include
+ 
++ifeq ($(CONFIG_LINUX_6_6),y)
++TARGET_CFLAGS += -DLINUX_VERSION_SRC_6_6
++endif
++
+ CONFIGURE_VARS+= \
+ 	LDFLAGS_FOR_BUILD="$(HOST_LDFLAGS)" \
+ 	CPPFLAGS_FOR_BUILD="$(HOST_CPPFLAGS)" \
+-- 
+2.34.1
+
