@@ -1,0 +1,191 @@
+From 25ef2ac6c80e8678c8d3a5c19a3d0cf5fdbe391d Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Fri, 19 Jan 2024 17:12:50 +0530
+Subject: [PATCH] mac80211.sh: Fix interface not coming up after network
+ restart
+
+Currently, interfaces are not comimg up after network restart is given.
+
+This is because we are stuck in infinite while loop in func
+mac80211_setup_supplicant for mesh interface.
+
+Also after running hostapd command to bring interfaces up, we should wait for
+5g interface untill DFS is done then run wireless_add_process.
+
+Change sequence of clean up because hostapd teardown is taking time and due
+to this wpa_supplicant clean up is not properly done. Move hostapd teardown
+in last.
+
+Add missing function mac80211_set_fq_limit in script.
+Fixes: I228b02b9f3b3 ("wifi: script: Port DS related changes")
+
+Change-Id: I09a64bdb6f16bb67c3a92386c53d929ddbbeaea6
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+Signed-off-by: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh     | 90 ++++++++++++++++---
+ 1 file changed, 80 insertions(+), 10 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 9a43055881a2..f557f699550f 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -27,6 +27,11 @@ OLDUMLIST=
+ hostapd_started=
+ bss_color=
+ enable_color=
++interf_dfs=
++link_ids=
++interf_state=
++link=
++hostapd_state=
+ 
+ drv_mac80211_init_device_config() {
+ 	hostapd_common_add_device_config
+@@ -1224,6 +1229,11 @@ mac80211_setup_supplicant() {
+ 
+ 		while true;
+ 		do
++			wpa_state="$(wpa_cli -i $ifname status 2> /dev/null | grep wpa_state | cut -d'=' -f 2)"
++
++			if [ -z "$wpa_state" ]; then
++                                break;
++                        fi
+ 			if [ $(wpa_cli -i $ifname status 2> /dev/null | grep wpa_state | cut -d'=' -f 2) = "COMPLETED" ]; then
+ 				break;
+ 			fi
+@@ -1232,7 +1242,6 @@ mac80211_setup_supplicant() {
+ 				continue
+ 			fi
+ 
+-			wpa_state="$(wpa_cli -i $ifname status 2> /dev/null | grep wpa_state | cut -d'=' -f 2)"
+ 			if [ $centre_freq -gt 5240 ] && [ $centre_freq -lt 5745 ]; then
+ 				cac_state="$(wpa_cli -i $ifname status 2> /dev/null | grep cac | cut -d'=' -f 2)"
+ 				if [ $wpa_state = "SCANNING" ] && [ $cac_state = "inprogress" ]; then
+@@ -1293,6 +1302,12 @@ mac80211_setup_supplicant_noctl() {
+ 
+ 		while true;
+ 		do
++			wpa_state="$(wpa_cli -i $ifname status 2> /dev/null | grep wpa_state | cut -d'=' -f 2)"
++
++			if [ -z "$wpa_state" ]; then
++				break;
++			fi
++
+ 			if [ $(wpa_cli -i $ifname status 2> /dev/null | grep wpa_state | cut -d'=' -f 2) = "COMPLETED" ]; then
+ 				break;
+ 			fi
+@@ -1301,7 +1316,6 @@ mac80211_setup_supplicant_noctl() {
+ 				continue
+ 			fi
+ 
+-			wpa_state="$(wpa_cli -i $ifname status 2> /dev/null | grep wpa_state | cut -d'=' -f 2)"
+ 			if [ $centre_freq -gt 5240 ] && [ $centre_freq -lt 5745 ]; then
+ 				cac_state="$(wpa_cli -i $ifname status 2> /dev/null | grep cac | cut -d'=' -f 2)"
+ 				if [ $wpa_state = "SCANNING" ] && [ $cac_state = "inprogress" ]; then
+@@ -1403,6 +1417,23 @@ mac80211_setup_adhoc() {
+ 		${keyspec:+keys $keyspec}
+ }
+ 
++mac80211_set_fq_limit() {
++	json_select data
++	json_get_vars ifname
++	json_select ..
++
++	json_select config
++	json_get_vars fq_limit
++
++	if [ $fq_limit -gt 0 ]; then
++		tc qdisc add dev $ifname parent :1 fq_codel limit $fq_limit
++		tc qdisc add dev $ifname parent :2 fq_codel limit $fq_limit
++		tc qdisc add dev $ifname parent :3 fq_codel limit $fq_limit
++		tc qdisc add dev $ifname parent :4 fq_codel limit $fq_limit
++	fi
++	json_select ..
++}
++
+ mac80211_setup_mesh() {
+ 	local enable=$1
+ 	json_get_vars ssid mesh_id mcast_rate
+@@ -1567,7 +1598,7 @@ mac80211_setup_vif() {
+ 	[ "$vif_enable" = 1 ] || action=down
+ 	if [ "$mode" != "ap" ] || \
+ 	   ( [ "$ifname" = "$ap_ifname" ] && \
+-	     ! ( [[ "$mode" = "ap" ]] && [ "$hostapd_started" -eq 1 ] ) ); then
++	     ( [[ "$mode" = "ap" ]] && [ "$hostapd_started" -eq 1 ] ) ); then
+ 		ip link set dev "$ifname" "$action" || {
+ 			wireless_setup_vif_failed IFUP_ERROR
+ 			json_select ..
+@@ -1771,9 +1802,9 @@ mac80211_interface_cleanup() {
+ 		local ap_ifnames="$(uci -q -P /var/state get wireless.${device}.aplist)"
+ 		local sta_ifnames="$(uci -q -P /var/state get wireless.${device}.splist)"
+ 		local adhoc_ifnames="$(uci -q -P /var/state get wireless.${device}.umlist)"
+-		mac80211_vap_cleanup hostapd "$ap_ifnames" $phy $dev_wlan $2
+ 		mac80211_vap_cleanup wpa_supplicant "$sta_ifnames" $phy
+ 		mac80211_vap_cleanup none "$adhoc_ifnames" $phy
++		mac80211_vap_cleanup hostapd "$ap_ifnames" $phy $dev_wlan $2
+ 	else
+ 		mac80211_vap_cleanup hostapd "${primary_ap}" $phy $2 $2
+ 		mac80211_vap_cleanup wpa_supplicant "$(uci -q -P /var/state get wireless.${device}.splist)" $phy
+@@ -2038,13 +2069,52 @@ drv_mac80211_setup() {
+ 					append  config_files /var/run/hostapd-phy${phy#phy}_${__band}.conf
+ 				done
+ 				#MLO vaps, single instance of hostapd is started
+-				/usr/sbin/hostapd -B -P /var/run/wifi-$device.pid $config_files
++				/usr/sbin/hostapd -B -P /var/run/wifi-"$device".pid $config_files
+ 				ret="$?"
+-				wireless_add_process "$(cat /var/run/wifi-"$device".pid)" "/usr/sbin/hostapd" 1
+-				[ "$ret" != 0 ] && {
+-					wireless_setup_failed HOSTAPD_START_FAILED
+-					return
+-				}
++				if [ "$band" = "5g" ]; then
++
++	                                interf_dfs="$(cat /var/run/hostapd-phy0_band1.conf | grep interface | grep wlan | cut -d'=' -f 2 )"
++					config_get ht_mode $device htmode
++					if ([ -n "$ht_mode" ] && [[ $ht_mode == "EHT"* ]]); then
++						#Wait until link ids are filled, hostapd_cli command can give empty output in starting.
++						while [ -z "$link_ids" ]; do
++							link_ids="$(hostapd_cli -i wlan0 status | grep link_id= | cut -d'=' -f 2)"
++						done
++					fi
++					if [ -n "$link_ids" ]; then
++						for i in $link_ids
++						do
++							interf_state="$(hostapd_cli -i $interf_dfs -l $i status | grep state | cut -d'=' -f 2)"
++							if [ "$interf_state" = "DFS" ]; then
++								link=$i
++							fi
++						done
++					fi
++
++					while true;
++					do
++						if [ -n "$link" ]; then
++							hostapd_state="$(hostapd_cli -i $interf_dfs -l $link status 2> /dev/null | grep state | cut -d'=' -f 2)"
++						else
++							hostapd_state="$(hostapd_cli -i $interf_dfs status 2> /dev/null | grep state | cut -d'=' -f 2)"
++						fi
++						if [ "$hostapd_state" = "ENABLED" ]; then
++							wireless_add_process "$(cat /var/run/wifi-"$device".pid)" "/usr/sbin/hostapd" 1
++							[ "$ret" != 0 ] && {
++							wireless_setup_failed HOSTAPD_START_FAILED
++							return
++							}
++							break;
++						fi
++
++					done
++				else
++					wireless_add_process "$(cat /var/run/wifi-"$device".pid)" "/usr/sbin/hostapd" 1
++					[ "$ret" != 0 ] && {
++						wireless_setup_failed HOSTAPD_START_FAILED
++						return
++					}
++				fi
+ 			else
+ 				hostapd_started=0
+ 			fi
+-- 
+2.34.1
+
