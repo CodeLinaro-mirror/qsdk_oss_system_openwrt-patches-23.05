@@ -1,0 +1,51 @@
+From 07bcf8284389715507b514afbc8d4d938d9ad6af Mon Sep 17 00:00:00 2001
+From: Pradeep Kumar Chitrapu <quic_pradeepc@quicinc.com>
+Date: Wed, 10 Jan 2024 22:52:09 -0800
+Subject: [PATCH] wifi: mac80211.sh: enable PPE RFS feature
+
+When ath12k module param is set to enable PPE RFS feature, enable
+corresponding NSS config to enable feature and also set core_mask
+to 0x7 specifying core-0, core1 and core-2 usage for Ethernet to
+Wifi packets.
+
+Change-Id: Ibc3a09ca1e8a471b1da38248489dd915ee8c879b
+Signed-off-by: Pradeep Kumar Chitrapu <quic_pradeepc@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh     | 21 +++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index d6cdc4988af5..05d6271de5bc 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1847,6 +1847,27 @@ drv_mac80211_setup() {
+ 		return 1
+ 	}
+ 
++	if [ $(cat /sys/module/ath12k/parameters/ppe_rfs_support) == 'Y' ]; then
++		# Note: ppe_vp_accel and ppe_vp_rfs are mutually exclusive.
++		#       ppe_vp_accel enables PPE acceleration path and ppe_vp_rfs
++		#       is expected to enable only flow steering for VLAN type
++		#       interface (eg: WDS root).
++		echo 1 >> /sys/module/mac80211/parameters/ppe_vp_rfs
++		# Note: Format is default MLO mask followed by band specific core masks
++		#	in order of 2 GHz, 5 GHz and 6GHz bands
++		#	echo <DEFAULT/ MLO MASK>,<2GHZ MASK>,<5GHZ MASK>,<6GHZ_MASK>
++		echo 0x7,0x7,0x7,0x7 > /sys/module/ath12k/parameters/rfs_core_mask
++
++		if [ $(cat /sys/module/mac80211/parameters/ppe_vp_accel) == 'Y' ]; then
++			echo "ppe_vp_accel is enabled. Please disable to support RFS on WDS" > /dev/ttyMSM0
++		fi
++
++		if echo "$(cat /sys/sfe/ppe_rfs_feature)" | grep -q "disabled"; then
++			echo 1 >> /sys/sfe/ppe_rfs_feature
++			echo "enabled ppe_rfs_feature" > /dev/ttyMSM0
++		fi
++	fi
++
+ 	wireless_set_data phy="$phy"
+ 	[ -z "$(uci -q -P /var/state show wireless._${phy})" ] && uci -q -P /var/state set wireless._${phy}=phy
+ 
+-- 
+2.34.1
+
