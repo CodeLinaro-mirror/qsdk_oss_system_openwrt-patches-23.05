@@ -31,7 +31,7 @@ index 9d2366568245..5b95a553bc15 100644
 -	[ "$auto_channel" = 0 ] && [ -z "$channel_list" ] && \
 -		channel_list="$channel"
 -
- 	[ "$min_tx_power" -gt 0 ] && append base_cfg "min_tx_power=$min_tx_power"
+ 	[ "$min_tx_power" -gt 0 ] && append base_cfg "min_tx_power=$min_tx_power" "$N"
  
  	if [ "$band" = "2g" ]; then
 @@ -1786,6 +1783,7 @@ drv_mac80211_setup() {
