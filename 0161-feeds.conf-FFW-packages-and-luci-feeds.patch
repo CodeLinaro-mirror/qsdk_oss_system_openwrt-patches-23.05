@@ -1,0 +1,26 @@
+From de467da418c7db1564f67ffb0b352b6a9e866c9d Mon Sep 17 00:00:00 2001
+From: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+Date: Wed, 7 Feb 2024 20:26:03 +0530
+Subject: [PATCH] feeds.conf: FFW packages and luci feeds
+
+Change-Id: I66b1ae239008fed84ed2d7297baa728f7d2e4f15
+Signed-off-by: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+---
+ feeds.conf | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/feeds.conf b/feeds.conf
+index 3bc1a6acfea2..6413d4070bf7 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -1,5 +1,5 @@
+-src-git packages https://git.codelinaro.org/clo/qsdk/oss/system/feeds/packages.git^1e9d9f2b49cff0b49ca4aef41b514f85e4a2e7a8
+-src-git luci https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git^7bb0349fb94d1502d6e887cf867c27786dadc6df
++src-git packages https://git.codelinaro.org/clo/qsdk/oss/system/feeds/packages.git^26c24e5796ab8ff06ae9e1a7d29736a48fae70b9
++src-git luci https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git^ed3b7d828001a6e8891bd78d6aadc5b3c9b20f47
+ src-link routing ../qca/feeds/routing
+ src-link bootloader ../qca/feeds/bootloader
+ src-link qcom_utils_internal ../qca/feeds/qcom-utils-internal
+-- 
+2.34.1
+

@@ -45,7 +45,7 @@ index e68a068083c7..d8a9a6470956 100644
  
 @@ -165,6 +163,14 @@ mac80211_hostapd_setup_base() {
  
- 	[ "$min_tx_power" -gt 0 ] && append base_cfg "min_tx_power=$min_tx_power"
+ 	[ "$min_tx_power" -gt 0 ] && append base_cfg "min_tx_power=$min_tx_power" "$N"
  
 +	if [ "$band" = "2g" ]; then
 +		sedString="iw phy ${phy} info | awk  '/Band 1/{ f = 1; next } /Band /{ f = 0 } f'"
