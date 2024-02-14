@@ -1,0 +1,70 @@
+From 3f9cfcc918f75fb5a78b96092a97b26535926f28 Mon Sep 17 00:00:00 2001
+From: Balamurugan Ramar <quic_bramar@quicinc.com>
+Date: Sat, 10 Feb 2024 22:35:37 +0530
+Subject: [PATCH] mac80211.sh: Fix for dhcp issue with mesh config
+
+mac80211.sh script file is stuck in a loop while trying to get
+the link id.
+
+There are two reason for this stuck.
+1. Hard coded interface value
+2. Trying to get link id before interface creation
+
+Due to this hard coded value, it is failed to get link id and
+loop was added until to get the valid link id.
+
+Sometimes, the interface creation is getting delayed and failed
+to get the link id due to this invalid interface.
+
+Removed the hard code interface name and added proper iface
+name to get the link id.
+
+Avoided to get the link id if there is no valid interface.
+
+Fixes: e8f58d4d5dff2(Fix interface not coming up after network
+restart)
+
+Change-Id: I2ee73f5a45c6cd710a3eea36872a61fab06ca16a
+Signed-off-by: Balamurugan Ramar <quic_bramar@quicinc.com>
+---
+ .../mac80211/files/lib/netifd/wireless/mac80211.sh   | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 2e00a32bb455..ebd4b9bf693e 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -2070,14 +2070,19 @@ drv_mac80211_setup() {
+ 				#MLO vaps, single instance of hostapd is started
+ 				/usr/sbin/hostapd -B -P /var/run/wifi-"$device".pid $config_files
+ 				ret="$?"
+-				if [ "$band" = "5g" ]; then
+ 
+-	                                interf_dfs="$(cat /var/run/hostapd-phy0_band1.conf | grep interface | grep wlan | cut -d'=' -f 2 )"
++				if [ "$band" = "5g" ]; then
++					interf_dfs="$(cat /var/run/hostapd-${phy}_band${device:11:1}.conf | grep interface | grep wlan | cut -d'=' -f 2 )"
++					iw dev $interf_dfs info 2> /dev/null
++					ifret="$?"
++				fi
++				if [ "$band" = "5g" -a "$ifret" -eq 0 ]; then
+ 					config_get ht_mode $device htmode
++
+ 					if ([ -n "$ht_mode" ] && [[ $ht_mode == "EHT"* ]]); then
+ 						#Wait until link ids are filled, hostapd_cli command can give empty output in starting.
+ 						while [ -z "$link_ids" ]; do
+-							link_ids="$(hostapd_cli -i wlan0 status | grep link_id= | cut -d'=' -f 2)"
++							link_ids="$(hostapd_cli -i $interf_dfs status | grep link_id= | cut -d'=' -f 2)"
+ 						done
+ 					fi
+ 					if [ -n "$link_ids" ]; then
+@@ -2089,7 +2094,6 @@ drv_mac80211_setup() {
+ 							fi
+ 						done
+ 					fi
+-
+ 					while true;
+ 					do
+ 						if [ -n "$link" ]; then
+-- 
+2.34.1
+
