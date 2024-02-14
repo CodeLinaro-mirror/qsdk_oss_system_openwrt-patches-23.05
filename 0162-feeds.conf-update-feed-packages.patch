@@ -1,0 +1,24 @@
+From 81b42e144811c3590b2606f1e5643e9531e8efa6 Mon Sep 17 00:00:00 2001
+From: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+Date: Mon, 12 Feb 2024 15:13:00 +0530
+Subject: [PATCH] feeds.conf: update feed packages
+
+Change-Id: Ic7841ecc3de54c41f75840fe88819a3488d08d67
+Signed-off-by: Ram Chandra Jangir <quic_rjangir@quicinc.com>
+---
+ feeds.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/feeds.conf b/feeds.conf
+index 6413d4070bf7..79f1289045f9 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -1,4 +1,4 @@
+-src-git packages https://git.codelinaro.org/clo/qsdk/oss/system/feeds/packages.git^26c24e5796ab8ff06ae9e1a7d29736a48fae70b9
++src-link packages ../qca/feeds/packages
+ src-git luci https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git^ed3b7d828001a6e8891bd78d6aadc5b3c9b20f47
+ src-link routing ../qca/feeds/routing
+ src-link bootloader ../qca/feeds/bootloader
+-- 
+2.34.1
+
