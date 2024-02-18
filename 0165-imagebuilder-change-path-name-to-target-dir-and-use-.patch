@@ -1,0 +1,41 @@
+From 5bf5c91fff4ab9662cc249540cf54a70dcea4c4b Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Thu, 8 Feb 2024 17:11:10 +0530
+Subject: [PATCH] imagebuilder: change path name to target dir and use USE_CFG
+
+The path to the ipq soc's are changed to the feeds directory
+of the openwrt,
+
+Bring back USE_CFG option to pass cfg files as argument to
+build IB images.
+
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+Change-Id: I0f5f123bf2cf1e30b21924bdc4f8754e33bb0f17
+---
+ target/imagebuilder/files/Makefile | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/target/imagebuilder/files/Makefile b/target/imagebuilder/files/Makefile
+index 78ec7e2e94a9..fb438dddb900 100644
+--- a/target/imagebuilder/files/Makefile
++++ b/target/imagebuilder/files/Makefile
+@@ -205,7 +205,7 @@ build_image: FORCE
+ 	@echo
+ 	@echo Building images...
+ 	rm -rf $(BUILD_DIR)/json_info_files/
+-	$(NO_TRACE_MAKE) -C target/linux/$(BOARD)/image install TARGET_BUILD=1 IB=1 EXTRA_IMAGE_NAME="$(EXTRA_IMAGE_NAME)" \
++	$(NO_TRACE_MAKE) -C $(PLATFORM_DIR)/image install TARGET_BUILD=1 IB=1 EXTRA_IMAGE_NAME="$(EXTRA_IMAGE_NAME)" \
+ 		$(if $(USER_PROFILE),PROFILE="$(USER_PROFILE)")
+ 
+ $(BIN_DIR)/profiles.json: FORCE
+@@ -266,6 +266,7 @@ image:
+ 		$(if $(PACKAGES),USER_PACKAGES="$(PACKAGES)") \
+ 		$(if $(BIN_DIR),BIN_DIR="$(BIN_DIR)") \
+ 		$(if $(DISABLED_SERVICES),DISABLED_SERVICES="$(DISABLED_SERVICES)") \
++		$(if $(USE_CFG),USER_PACKAGES="$(PACKAGES) $(shell cat $(USE_CFG))") \
+ 		$(if $(ROOTFS_PARTSIZE),CONFIG_TARGET_ROOTFS_PARTSIZE="$(ROOTFS_PARTSIZE)"))
+ 
+ manifest: FORCE
+-- 
+2.34.1
+
