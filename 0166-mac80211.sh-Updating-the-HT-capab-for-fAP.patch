@@ -1,0 +1,70 @@
+From 089bf1b3a44088fe22f9537e4b50f07f4c9007be Mon Sep 17 00:00:00 2001
+From: Harish Rachakonda <quic_rachakon@quicinc.com>
+Date: Thu, 15 Feb 2024 15:34:18 +0530
+Subject: [PATCH] mac80211.sh: Updating the HT capab for fAP
+
+Currently during wifi up and down apsta_mode process is not killed and
+for WDS sta freq_list and wpa_supplicant-radioY_bandX-updated-cfg is
+removed if wpa_supplicant-radioY_bandX-updated-cfg is updated.
+
+Because of this fAP is not coming up after channel switch.
+
+Use freq_list added to wpa_supplicant-radioY_bandX-updated-cfg
+file for updating the HT capab of fAP. Remove
+wpa_supplicant-radioY_bandX-updated-cfg and freq_list during wifi down.
+
+Change-Id: Ie90aa36ba80d26c1116e5d58490d37d65212e533
+Signed-off-by: Harish Rachakonda <quic_rachakon@quicinc.com>
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh   | 3 +--
+ package/kernel/mac80211/files/lib/wifi/mac80211.sh          | 6 ++++++
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 8a7e11e59046..4c6a70de0af6 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1654,6 +1654,7 @@ mac80211_setup_vif() {
+                             [ "$sta_vaps_count" -gt 1 ] && [ "$sta_radio" -gt 1 ]); then
+                                 #Keep count of the links to be supported before the supplicant is started
+                                 touch /var/run/wpa_supplicant-$device-updated-cfg
++				echo freq_list=$freq_list > /var/run/wpa_supplicant-$device-updated-cfg
+                                 sta_cfg_updated=$(ls /var/run/wpa_supplicant-*-updated-cfg | wc -l)
+                                 if [ -n "$freq_list" ]; then
+                                         if [ -f  "/tmp/${mld}_freq_list" ]; then
+@@ -1670,8 +1671,6 @@ mac80211_setup_vif() {
+                                 if [ "$sta_cfg_updated" = "$sta_radio" ]; then
+                                         mac80211_setup_supplicant || failed=1
+                                         sta_started=1
+-					rm -rf /var/run/wpa_supplicant-*-updated-cfg
+-					rm -rf /tmp/*_freq_list
+                                 fi
+                         else
+                                 mac80211_setup_supplicant || failed=1
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index e8f970afb410..862c0df68f25 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -443,6 +443,7 @@ pre_mac80211() {
+                                 rm -rf /var/run/hostapd-*updated-cfg
+                         fi
+                         rm -rf /var/run/wpa_supplicant-*-updated-cfg  2>/dev/null
++			rm -rf /tmp/*_freq_list 2>/dev/null
+ 			if [ -f "$MLD_VAP_DETAILS" ]; then
+ 				rm -rf $MLD_VAP_DETAILS
+ 			fi
+@@ -450,6 +451,11 @@ pre_mac80211() {
+ 			if [ -f $sawf_supp ] && [ $(cat $sawf_supp) == "Y" ]; then
+ 				configure_service_class 0
+ 			fi
++			if [ -f "/tmp/apsta_mode.pid" ]; then
++				pid=$(cat /tmp/apsta_mode.pid)
++				kill -15 $pid 2>/dev/null
++				rm /tmp/apsta_mode.pid 2>/dev/null
++			fi
+ 		;;
+ 	esac
+ 	return 0
+-- 
+2.34.1
+
