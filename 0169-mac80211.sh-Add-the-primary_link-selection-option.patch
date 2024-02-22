@@ -1,0 +1,93 @@
+From 40fd4da5ee71e5be44249548111b889f3ff8fbea Mon Sep 17 00:00:00 2001
+From: Arulanbu Balusamy <quic_abalusam@quicinc.com>
+Date: Tue, 20 Feb 2024 12:04:53 +0530
+Subject: [PATCH] mac80211.sh Add the primary_link selection option
+
+Add the support to configure the primary_link on /etc/
+config/wireless which helps to select the primary link manually
+file and the script has dynamically update the value in the
+debug_fs based on the link-id in the wifi config file.
+
+Usage:
+
+Configure the primary_link in the wifi config file as:
+
+config wifi-mld '<mld_name>'
+	option primary_link '<link_id>'
+
+Possible link_ids are 0,1 and 2.
+
+Note: While configure the primary_link, it is must
+      to set the ifname in the wifi-mld params.
+
+Change-Id: I1661e883924cc308fac94ba814578752db0fc13b
+Signed-off-by: Arulanbu Balusamy <quic_abalusam@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh     | 25 +++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 4c6a70de0af6..e0cfe57544f4 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -32,6 +32,7 @@ link_ids=
+ interf_state=
+ link=
+ hostapd_state=
++mld_names=
+ 
+ drv_mac80211_init_device_config() {
+ 	hostapd_common_add_device_config
+@@ -2132,6 +2133,7 @@ drv_mac80211_setup() {
+ 							wireless_setup_failed HOSTAPD_START_FAILED
+ 							return
+ 							}
++							update_primary_link
+ 							break;
+ 						fi
+ 
+@@ -2142,6 +2144,7 @@ drv_mac80211_setup() {
+ 						wireless_setup_failed HOSTAPD_START_FAILED
+ 						return
+ 					}
++					update_primay_link
+ 				fi
+ 			else
+ 				hostapd_started=0
+@@ -2308,6 +2311,7 @@ mac80211_update_mld_configs() {
+ 		config_get ml_device $name device
+ 		config_get ht_mode $ml_device htmode
+ 		if ([ -n "$ht_mode" ] && [[ $ht_mode == "EHT"* ]]  && [ -n "$mld_name" ]); then
++			append mld_names $mld_name
+ 			mac80211_update_mld_iface_config $name $mld_name
+ 		fi
+ 	done
+@@ -2495,4 +2499,25 @@ get_sta_freq_list() {
+ 	done
+ }
+ 
++update_primary_link ()
++{
++        if [ -n "$mld_names" ]; then
++                for mld_iface in $mld_names; do
++                        config_get mld_primary_link "$mld_iface" primary_link
++                        config_get mld_ifname "$mld_iface" ifname
++                        if [ -n "$mld_primary_link" ]; then
++                                while true;
++                                do
++                                        ifname_state="$(hostapd_cli -i $mld_ifname status 2> /dev/null | grep state | cut -d'=' -f 2)"
++                                        if [ "$ifname_state" = "ENABLED" ]; then
++                                                echo "$mld_primary_link" > /sys/kernel/debug/ieee80211/phy${phy#phy}/netdev:$mld_ifname/primary_link
++                                                break;
++                                        fi
++                                done
++                        fi
++                done
++        fi
++
++}
++
+ add_driver mac80211
+-- 
+2.34.1
+
