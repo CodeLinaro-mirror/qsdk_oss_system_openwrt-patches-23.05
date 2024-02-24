@@ -1,0 +1,23 @@
+From 932b6b96b2d72bc5734274f28b710068ae73be2f Mon Sep 17 00:00:00 2001
+From: Anurag Sethi <quic_anurseth@quicinc.com>
+Date: Thu, 19 Oct 2023 15:07:52 -0700
+Subject: [PATCH] Modify feeds to compile Resource Manager daemon.
+
+Change-Id: Ie0cb2f560933fff32d730fd74110ec9726da4217
+Signed-off-by: Anurag Sethi <quic_anurseth@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 7443820e2a6d..5dbf61a0e413 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -52,3 +52,4 @@ src-link optic_drivers_prop ../qca/feeds/optic-drivers-prop
+ src-link em_ext_ctrl ../qca/feeds/em-ext-ctrl
+ src-link qca_son_mem_debug ../qca/feeds/qca-son-mem-debug
+ src-link afc ../qca/feeds/afc
++src-link qca_rsrcmgr ../qca/feeds/qca-rsrcmgr
+-- 
+2.34.1
+
