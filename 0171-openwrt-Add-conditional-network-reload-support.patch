@@ -1,0 +1,57 @@
+From 9e34e9970c437690c6c526decfc8ecf3e39f2057 Mon Sep 17 00:00:00 2001
+From: Subrat Mishra <quic_subratm@quicinc.com>
+Date: Tue, 16 Jan 2024 12:55:56 +0530
+Subject: [PATCH] openwrt: Add conditional network reload support
+
+During wifi up|multi_up|reload_legacy avoid network reload based on
+"disable_net_reload" flag set in /et/config/wireless.
+
+Change-Id: Ie3b9b0f3e2f5bd4c1d0e02c378aef6bd284d64af
+Signed-off-by: Subrat Mishra <quic_subratm@quicinc.com>
+(cherry picked from commit c101e297286d20d736a8c5bd3f0e9d87574d3218)
+---
+ package/base-files/files/sbin/wifi | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/package/base-files/files/sbin/wifi b/package/base-files/files/sbin/wifi
+index 2ee5b9728f07..7387f90cbe43 100755
+--- a/package/base-files/files/sbin/wifi
++++ b/package/base-files/files/sbin/wifi
+@@ -159,7 +159,7 @@ wifi_updown() {
+ 	[ enable = "$1" ] && {
+ 		_wifi_updown disable "$2" "$3"
+ 		ubus_wifi_cmd "$cmd" "$2"
+-		ubus call network reload
++		[ "$DISABLE_NET_RELOAD" == "1" ] || ubus call network reload
+ 		scan_wifi
+ 		cmd=up
+ 	}
+@@ -339,6 +339,13 @@ if grep -q 'skip_wifi' /proc/cmdline; then
+ 	exit 0
+ fi
+ 
++DISABLE_NET_RELOAD=0
++type check_network_reload &>/dev/null && {
++        check_network_reload
++        DISABLE_NET_RELOAD=$?
++        echo "Disable Network Reload $DISABLE_NET_RELOAD" > /dev/console
++}
++
+ case "$1" in
+ 	down) wifi_updown "disable" "$2" "$3";;
+ 	detect) wifi_detect_notice ;;
+@@ -353,9 +360,9 @@ case "$1" in
+ 	recover) wifi_recover "$2";;
+ 	mlo) mlo "$@";;
+         multi_up|\
+-        multi_down) ubus call network reload; multi_radio_wifi_updown "$@";;
++        multi_down) [ "$DISABLE_NET_RELOAD" == "1" ] || ubus call network reload; multi_radio_wifi_updown "$@";;
+ 	--help|help) usage;;
+ 	reconf) wifi_updown "reconf" "$2";;
+-	''|up) ubus call network reload; wifi_updown "enable" "$2" "$3" "wifi_up";;
++	''|up) [ "$DISABLE_NET_RELOAD" == "1" ] || ubus call network reload; wifi_updown "enable" "$2" "$3" "wifi_up";;
+ 	*) usage; exit 1;;
+ esac
+-- 
+2.34.1
+
