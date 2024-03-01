@@ -1,0 +1,38 @@
+From bd4ba735bbdcf750fe3ecda8feca241fe356f1dd Mon Sep 17 00:00:00 2001
+From: Pradeep Kumar Chitrapu <quic_pradeepc@quicinc.com>
+Date: Wed, 14 Feb 2024 21:06:37 -0800
+Subject: [PATCH] mac80211.sh: Remove interface from bridge before interface
+ free
+
+During wifi down, remove interface from the bridge before
+driver cleanup. PPE module expect this for proper clean up
+of references.
+
+Change-Id: I5b5a9eb7fa912eabd629bea2d7bbff2838470c57
+Signed-off-by: Pradeep Kumar Chitrapu <quic_pradeepc@quicinc.com>
+(cherry picked from commit cb248a2e2409b8bd7cc489783a041cfcdec1657a)
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh  | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 4c6a70de0af6..f04348d32960 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1760,6 +1760,13 @@ mac80211_vap_cleanup() {
+ 			continue;
+ 		fi
+ 
++		## PPE expects interface to be removed from the bridge
++		## before issuing ppe_vp_free from driver cleanup
++		bridge_name=$(ip link show $wdev | awk '/master/ {print $9}')
++		if [ -n "$bridge_name" ]; then
++			echo "brctl delif $bridge_name $wdev" > /dev/console
++			brctl delif $bridge_name $wdev 2>/dev/null
++		fi
+ 		case $service in
+ 			"hostapd")
+ 				if ( [ -f "/var/run/hostapd-${wdev}.lock" ] || \
+-- 
+2.34.1
+

@@ -1,0 +1,31 @@
+From da711d5cebe459e14443fddd95aa60b50709ec1a Mon Sep 17 00:00:00 2001
+From: Narendhar Reddy <quic_nare@quicinc.com>
+Date: Wed, 28 Feb 2024 13:39:32 +0530
+Subject: [PATCH] mac80211: add md5 value to PKG_BUILD_ID
+
+Linux v6.1 is using sha1 and md5 for --build-id,
+This change will pass md5 to PKG_BUILD_ID
+
+Change-Id: Icfe03c0ac349e9362f405ee860f678133198bbff
+Signed-off-by: Narendhar Reddy <quic_nare@quicinc.com>
+(cherry picked from commit ff37ca6fb26c899750d1a6cffd472489034492c1)
+---
+ package/kernel/mac80211/Makefile | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
+index 63e3ca3cfb7d..06ebd180073f 100644
+--- a/package/kernel/mac80211/Makefile
++++ b/package/kernel/mac80211/Makefile
+@@ -21,6 +21,8 @@ PKG_SOURCE:=backports-$(PKG_VERSION).tar.xz
+ PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/backports-$(PKG_VERSION)
+ PKG_BUILD_PARALLEL:=1
+ 
++MKHASH ?= $(STAGING_DIR_HOST)/bin/mkhash
++PKG_BUILD_ID:=$(shell date | $(MKHASH) md5)
+ PKG_MAINTAINER:=Felix Fietkau <nbd@nbd.name>
+ 
+ PKG_DRIVERS = \
+-- 
+2.34.1
+
