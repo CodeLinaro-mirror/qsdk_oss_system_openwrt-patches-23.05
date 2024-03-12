@@ -1,0 +1,27 @@
+From ae140435f16d40bacd8bafdff1fb6db4ff5805b8 Mon Sep 17 00:00:00 2001
+From: Ram Kumar D <quic_ramd@quicinc.com>
+Date: Fri, 19 Jan 2024 19:52:40 +0530
+Subject: [PATCH] hotplug: Add hotplug suport for minidump2mem
+
+Change-Id: Ia64e20d4a1d44765eb2c0dc6b60299e92c2ca65b
+Signed-off-by: Ram Kumar D <quic_ramd@quicinc.com>
+---
+ package/system/procd/files/hotplug.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/system/procd/files/hotplug.json b/package/system/procd/files/hotplug.json
+index b74d44d6fda7..d8a73f70020d 100644
+--- a/package/system/procd/files/hotplug.json
++++ b/package/system/procd/files/hotplug.json
+@@ -74,7 +74,7 @@
+ 	],
+ 	[ "if",
+ 		[ "eq", "SUBSYSTEM",
+-			[ "devcoredump", "minidump" ]
++			[ "devcoredump", "minidump", "minidump2mem" ]
+ 		],
+ 		[ "exec", "/sbin/hotplug-call", "%SUBSYSTEM%" ]
+ 	],
+-- 
+2.34.1
+
