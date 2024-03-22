@@ -1,0 +1,30 @@
+From f3c1785831e4d5da98a0d2bbce1b47e9341ba2d8 Mon Sep 17 00:00:00 2001
+From: Harish Rachakonda <quic_rachakon@quicinc.com>
+Date: Wed, 20 Mar 2024 16:49:13 +0530
+Subject: [PATCH] Makefile: Add compilation macro ATH12K_POWER_OPTIMIZATION
+
+Add compilation macro for power and thermal optimization
+feature enablement only for ipq5322.
+
+Change-Id: Ie9694ac7516920c7383eb1f4eff0c2ee97a1a3c6
+Signed-off-by: Harish Rachakonda <quic_rachakon@quicinc.com>
+---
+ package/kernel/mac80211/ath.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/kernel/mac80211/ath.mk b/package/kernel/mac80211/ath.mk
+index 361e98884389..7bca787f7f8a 100644
+--- a/package/kernel/mac80211/ath.mk
++++ b/package/kernel/mac80211/ath.mk
+@@ -65,7 +65,7 @@ config-$(CONFIG_ATH10K_THERMAL) += ATH10K_THERMAL
+ config-$(CONFIG_ATH11K_THERMAL) += ATH11K_THERMAL
+ 
+ 
+-config-$(CONFIG_TARGET_ipq53xx) += ATH12K_AHB
++config-$(CONFIG_TARGET_ipq53xx) += ATH12K_AHB ATH12K_POWER_OPTIMIZATION
+ 
+ config-$(call config_package,ath9k-htc) += ATH9K_HTC
+ config-$(call config_package,ath10k) += ATH10K ATH10K_PCI
+-- 
+2.34.1
+
