@@ -1,0 +1,32 @@
+From d080c395a6bce6197b94dd273a615f55bdd53620 Mon Sep 17 00:00:00 2001
+From: Thomas Wu <quic_wthomas@quicinc.com>
+Date: Wed, 13 Mar 2024 10:43:18 -0700
+Subject: [PATCH] mac80211: Added new config in Makefile
+
+Added ATH12K_CFR config flag to enable CFR
+feature in driver.
+
+CFR feature allows driver to receive Channel
+State Information.
+
+Change-Id: I799cf12ff254104b8493f33f3b648c6f5e1b00cb
+Signed-off-by: Thomas Wu <quic_wthomas@quicinc.com>
+---
+ package/kernel/mac80211/ath.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/kernel/mac80211/ath.mk b/package/kernel/mac80211/ath.mk
+index 361e98884389..9a7dfe31de84 100644
+--- a/package/kernel/mac80211/ath.mk
++++ b/package/kernel/mac80211/ath.mk
+@@ -26,6 +26,7 @@ ifdef CONFIG_PACKAGE_MAC80211_DEBUGFS
+ 	ATH11K_CFR \
+ 	ATH11K_SMART_ANT_ALG \
+ 	ATH12K_DEBUGFS \
++	ATH12K_CFR \
+ 	ATH12K_PKTLOG \
+ 	CARL9170_DEBUGFS \
+ 	ATH5K_DEBUG \
+-- 
+2.34.1
+
