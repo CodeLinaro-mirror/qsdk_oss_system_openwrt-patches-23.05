@@ -1,0 +1,26 @@
+From f5668983fe059372581d7ac604c7da91df1c3b36 Mon Sep 17 00:00:00 2001
+From: Atchaya R <quic_ratchaya@quicinc.com>
+Date: Thu, 21 Mar 2024 14:56:05 +0530
+Subject: [PATCH] config-5.4: disable TEST_KASAN config for kasan builds
+
+Signed-off-by: Atchaya R <quic_ratchaya@quicinc.com>
+Change-Id: Ibe3f5281b4364364281056298ae6618a1ae2c869
+---
+ target/linux/generic/config-5.4 | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/target/linux/generic/config-5.4 b/target/linux/generic/config-5.4
+index b6cf1c8a01cd..d310f7e45f90 100644
+--- a/target/linux/generic/config-5.4
++++ b/target/linux/generic/config-5.4
+@@ -5245,6 +5245,7 @@ CONFIG_TCP_CONG_CUBIC=y
+ # CONFIG_TEST_HASH is not set
+ # CONFIG_TEST_HEXDUMP is not set
+ # CONFIG_TEST_IDA is not set
++# CONFIG_TEST_KASAN is not set
+ # CONFIG_TEST_KMOD is not set
+ # CONFIG_TEST_KSTRTOX is not set
+ # CONFIG_TEST_LIST_SORT is not set
+-- 
+2.34.1
+
