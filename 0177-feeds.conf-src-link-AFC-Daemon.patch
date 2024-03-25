@@ -1,0 +1,23 @@
+From 545d24302426b3a223e7d6b119bb38f9f6f18604 Mon Sep 17 00:00:00 2001
+From: Rakesh Boyina <quic_rboyina@quicinc.com>
+Date: Tue, 12 Mar 2024 12:45:57 -0700
+Subject: [PATCH] feeds.conf: src-link AFC Daemon
+
+Change-Id: If7c6a9fe2caafc6f0cb42d9fae6ad211ecb0da5a
+Signed-off-by: Rakesh Boyina <quic_rboyina@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 5dbf61a0e413..41bb85312c88 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -53,3 +53,4 @@ src-link em_ext_ctrl ../qca/feeds/em-ext-ctrl
+ src-link qca_son_mem_debug ../qca/feeds/qca-son-mem-debug
+ src-link afc ../qca/feeds/afc
+ src-link qca_rsrcmgr ../qca/feeds/qca-rsrcmgr
++src-link qca_afc_daemon ../qca/feeds/qca-afc-daemon
+-- 
+2.34.1
+
