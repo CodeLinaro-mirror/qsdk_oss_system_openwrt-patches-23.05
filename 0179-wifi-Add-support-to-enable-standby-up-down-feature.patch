@@ -1,0 +1,30 @@
+From c16b140905719652495596bd8eab55b3efc0582b Mon Sep 17 00:00:00 2001
+From: Surya Prakash Raajen <quic_sraajen@quicinc.com>
+Date: Wed, 9 Aug 2023 10:15:17 +0530
+Subject: [PATCH] wifi: Add support to enable standby up/down feature
+
+Add support to enable standby up/down changes in wifi
+script
+
+Change-Id: I3c54e94c38b85da313321b7a5149040cba59f720
+Signed-off-by: Surya Prakash Raajen <quic_sraajen@quicinc.com>
+(cherry picked from commit 12d53aa1789f72faab4a75884730f7dc604d4766)
+---
+ package/base-files/files/sbin/wifi | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/base-files/files/sbin/wifi b/package/base-files/files/sbin/wifi
+index 7387f90cbe43..7534cf059afd 100755
+--- a/package/base-files/files/sbin/wifi
++++ b/package/base-files/files/sbin/wifi
+@@ -359,6 +359,7 @@ case "$1" in
+ 	unload) wifi_unload "$2";;
+ 	recover) wifi_recover "$2";;
+ 	mlo) mlo "$@";;
++	standby) ubus call network reload; standby_wifi_radio_updown "$@" ;;
+         multi_up|\
+         multi_down) [ "$DISABLE_NET_RELOAD" == "1" ] || ubus call network reload; multi_radio_wifi_updown "$@";;
+ 	--help|help) usage;;
+-- 
+2.34.1
+
