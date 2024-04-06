@@ -1,0 +1,34 @@
+From a0eb035acaf5c3e5efe8d2d861fc212a93c77bee Mon Sep 17 00:00:00 2001
+From: Ermine Jose <quic_erminejo@quicinc.com>
+Date: Wed, 27 Mar 2024 17:12:42 +0530
+Subject: [PATCH] kernel-headers: make copy files only for ipq chips
+
+Signed-off-by: Ermine Jose <quic_erminejo@quicinc.com>
+Change-Id: I74af5ce34fd416fb5edb7604114fbc58d8bf9834
+---
+ toolchain/kernel-headers/Makefile | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/toolchain/kernel-headers/Makefile b/toolchain/kernel-headers/Makefile
+index b948d3ef37cd..b985916220db 100644
+--- a/toolchain/kernel-headers/Makefile
++++ b/toolchain/kernel-headers/Makefile
+@@ -36,9 +36,13 @@ endif
+ HOST_BUILD_DIR:=$(KERNEL_BUILD_DIR)/linux-$(LINUX_VERSION)
+ PKG_HASH:=$(LINUX_KERNEL_HASH)
+ LINUX_DIR := $(HOST_BUILD_DIR)
+-FILES_DIR := $(PLATFORM_DIR)/files-$(LINUX_SRC_VERSION)
++FILES_DIR :=
+ PATCH_DIR := ./patches$(if $(wildcard ./patches-$(LINUX_VERSION)),-$(LINUX_VERSION))
+-PATCH_DIR = $(PLATFORM_DIR)/patches$(if $(wildcard $(PLATFORM_DIR)/patches-$(KERNEL_PATCHVER)),-$(KERNEL_PATCHVER))
++
++ifeq ($(CONFIG_TARGET_x86),)
++  FILES_DIR = $(PLATFORM_DIR)/files-$(LINUX_SRC_VERSION)
++  PATCH_DIR = $(PLATFORM_DIR)/patches$(if $(wildcard $(PLATFORM_DIR)/patches-$(KERNEL_PATCHVER)),-$(KERNEL_PATCHVER))
++endif
+ 
+ include $(INCLUDE_DIR)/toolchain-build.mk
+ include $(INCLUDE_DIR)/kernel-defaults.mk
+-- 
+2.34.1
+

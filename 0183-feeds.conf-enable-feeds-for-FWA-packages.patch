@@ -1,0 +1,26 @@
+From eafcea22359e5265b872ffab68c02c81074c38f2 Mon Sep 17 00:00:00 2001
+From: Gokul Sriram Palanisamy <quic_gokulsri@quicinc.com>
+Date: Wed, 27 Mar 2024 15:34:32 +0530
+Subject: [PATCH] feeds.conf: enable feeds for FWA packages
+
+Change-Id: I2eebe99cf6063440225a7023fbf18b3f4ae58969
+Signed-off-by: Gokul Sriram Palanisamy <quic_gokulsri@quicinc.com>
+---
+ feeds.conf | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 41bb85312c88..27cb8ade2a53 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -54,3 +54,7 @@ src-link qca_son_mem_debug ../qca/feeds/qca-son-mem-debug
+ src-link afc ../qca/feeds/afc
+ src-link qca_rsrcmgr ../qca/feeds/qca-rsrcmgr
+ src-link qca_afc_daemon ../qca/feeds/qca-afc-daemon
++src-link lte_data_oss ../qca/feeds/lte-data-oss
++src-link lte_data_prop ../qca/feeds/lte-data-prop
++src-link data_modem_monitor ../qca/feeds/data-modem-monitor
++src-link kickstart ../qca/feeds/kickstart
+-- 
+2.34.1
+
