@@ -1,0 +1,42 @@
+From e54a6c81a7f3ef0721d54783dbc7cafe80836795 Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Tue, 2 Apr 2024 16:36:42 +0530
+Subject: [PATCH] mac80211.sh: Add unsol_bcast_presp and fils_discovery support
+
+Currently, when we enable unsol_bcast_presp or fils_discovery through
+wireless config respective parameters are not added in hostapd
+config.
+
+To resolve this issue we need to add both arguments as int and fetch it
+using json_get_vars.
+
+Change-Id: I2347017355b44bbf9e1e613b2dc7ccebd1034172
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 43e8ee0efe56..b887f32cd691 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -108,6 +108,8 @@ drv_mac80211_init_iface_config() {
+ 	config_add_int start_disabled
+ 	config_add_int ieee80211w
+ 	config_add_int beacon_prot
++	config_add_int unsol_bcast_presp
++	config_add_int fils_discovery
+ 
+ 	# mesh
+ 	config_add_string mesh_id
+@@ -728,6 +730,7 @@ mac80211_hostapd_setup_bss() {
+ 
+ 	hostapd_set_bss_options hostapd_cfg "$phy" "$vif" || return 1
+ 	json_get_vars wds wds_bridge dtim_period max_listen_int start_disabled ieee80211w beacon_prot
++	json_get_vars unsol_bcast_presp fils_discovery
+ 
+ 	case "$auth_type" in
+ 		psk|sae|psk-sae|owe|eap*|wep|sae-mixed|ft-sae-ext-key)
+-- 
+2.34.1
+
