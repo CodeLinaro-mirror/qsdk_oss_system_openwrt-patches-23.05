@@ -1,0 +1,23 @@
+From f312be71868700408fdac188c7341674a6cadf78 Mon Sep 17 00:00:00 2001
+From: Madhurya Kandamuru <quic_madhurya@quicinc.com>
+Date: Wed, 27 Mar 2024 12:37:10 +0530
+Subject: [PATCH] feeds.conf adding src-link for qwes_tools
+
+Change-Id: I522ddc3de4243f52ef8d6cb034390087cba65a3e
+Signed-off-by: Madhurya Kandamuru <quic_madhurya@quicinc.com>
+---
+ feeds.conf | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/feeds.conf b/feeds.conf
+index 27cb8ade2a53..24dfc9b62908 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -58,3 +58,4 @@ src-link lte_data_oss ../qca/feeds/lte-data-oss
+ src-link lte_data_prop ../qca/feeds/lte-data-prop
+ src-link data_modem_monitor ../qca/feeds/data-modem-monitor
+ src-link kickstart ../qca/feeds/kickstart
++src-link qwes_tools ../qca/feeds/qwes_tools
+-- 
+2.34.1
+
