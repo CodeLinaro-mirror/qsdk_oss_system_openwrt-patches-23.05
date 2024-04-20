@@ -1,0 +1,76 @@
+From 71e896a7232024ea18fbcdaa68f433740501e1cd Mon Sep 17 00:00:00 2001
+From: Pradeep Kumar Chitrapu <quic_pradeepc@quicinc.com>
+Date: Tue, 16 Apr 2024 15:59:53 -0700
+Subject: [PATCH] mac80211.sh: clean up unused function for bonded model
+
+Cleanup bonded model changes, which were added for supporting
+Direct Switching (DS) in ath12k. This will be useful for DS
+re-design using new PPE apis.
+
+Change-Id: I074d0af99b322345a719d23c86850b10d537e749
+Signed-off-by: Pradeep Kumar Chitrapu <quic_pradeepc@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh     | 40 -------------------
+ 1 file changed, 40 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 24c5e1d74f1f..9fabbd932b68 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1876,40 +1876,6 @@ drv_mac80211_cleanup() {
+ 	hostapd_common_cleanup
+ }
+ 
+-mac80211_update_bondif() {
+-	local iflist
+-	config_load wireless
+-	mac80211_get_wifi_mlds() {
+-		append _mlds $1
+-	}
+-
+-	config_foreach mac80211_get_wifi_mlds wifi-mld
+-
+-	if [ -z "$_mlds" ]; then
+-		return
+-	fi
+-	for _mld in $_mlds
+-	do
+-		config_get mld_ifname "$_mld" ifname
+-		config_get is_bonded "$_mld" bonded
+-		mac80211_export_mld_info
+-		#Check if ppe_ds_enable is set and then update the bondif
+-		if ([ $mld_vaps_count -ge 2 ] && [ -n $mld_ifname ]); then
+-			cmd="ls /sys/class/net"
+-			iface=$($cmd | grep "$mld_ifname"_b)
+-			if ([ -d /sys/class/net/"$mld_ifname"_b ] && [ -n $network_bridge ]); then
+-				bonded_macaddr=$(iw dev $mld_ifname info | grep addr | head -1 | awk '{print $2}')
+-				brctl delif $network_bridge $mld_ifname
+-				brctl addif $network_bridge "$mld_ifname"_b
+-				ifconfig "$mld_ifname"_b down
+-				ifconfig "$mld_ifname"_b hw ether $bonded_macaddr
+-				ifconfig "$mld_ifname"_b up
+-			fi
+-		fi
+-	done
+-	return
+-}
+-
+ drv_mac80211_setup() {
+ 	local device=$1
+ 	# Note: In case of single wiphy, the device name would be radio#idx_band#bid
+@@ -2265,12 +2231,6 @@ drv_mac80211_setup() {
+ 		. /lib/performance.sh
+ 	}
+ 	for_each_interface "ap mesh" mac80211_set_fq_limit
+-	#Check if ppe_ds_enable is set and then update the bondif
+-	if [ $(cat /sys/module/ath12k/parameters/ppe_ds_enable) -eq 1 ]; then
+-		mac80211_update_bondif
+-	fi
+-
+-
+ }
+ 
+ _list_phy_interfaces() {
+-- 
+2.34.1
+
