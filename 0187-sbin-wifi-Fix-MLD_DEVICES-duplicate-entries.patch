@@ -1,0 +1,32 @@
+From f5840b50195e65e49ddbe0adc0e40c0ba0126858 Mon Sep 17 00:00:00 2001
+From: Ashishkumar Vijayakumar <quic_ashivija@quicinc.com>
+Date: Thu, 28 Mar 2024 11:27:47 +0530
+Subject: [PATCH] /sbin/wifi: Fix MLD_DEVICES duplicate entries
+
+For each config_load, config_cb gets called and duplicate mld devices
+append in MLD_DEVICES. Now, added check to prevent duplicate entry.
+
+Signed-off-by: Ashishkumar Vijayakumar <quic_ashivija@quicinc.com>
+Change-Id: Ia2f0b373242c5470cb1f476ae3dcd09212284069
+---
+ package/base-files/files/sbin/wifi | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/package/base-files/files/sbin/wifi b/package/base-files/files/sbin/wifi
+index 7534cf059afd..8cf725731d83 100755
+--- a/package/base-files/files/sbin/wifi
++++ b/package/base-files/files/sbin/wifi
+@@ -311,7 +311,9 @@ scan_wifi() {
+ 				config_set "$device" vifs "$vifs"
+ 			;;
+ 			wifi-mld)
+-				append MLD_DEVICES "$CONFIG_SECTION"
++				if ! list_contains MLD_DEVICES "$CONFIG_SECTION" ; then
++					append MLD_DEVICES "$CONFIG_SECTION"
++				fi
+ 			;;
+ 		esac
+ 	}
+-- 
+2.34.1
+
