@@ -1,0 +1,55 @@
+From 0a49560cd1bea17f1a86ca47024533a9b2b0055b Mon Sep 17 00:00:00 2001
+From: Hariharan Basuthkar <quic_hbasuthk@quicinc.com>
+Date: Fri, 5 Apr 2024 13:07:06 +0530
+Subject: [PATCH] mac80211.sh: Rectify eht_oper_centr_freq_seg0_idx for EHT40
+
+When an AP is brought up on HT40PLUS or HT40MINUS in 6 GHz, the
+output of " hostapd_cli -i wlanx status" shows
+eht_oper_centr_freq_seg0_idx=0.
+
+Fix this issue, by assigning eht_center_seg0 to $idx, in case of EHT40
+within mac80211_hostapd_setup_base, if hwmode is a.
+
+Also, if hwmode is a and if htmode is HT20, assign eht_center_seg0 and
+vht_center_seg0 to $idx.
+
+Change-Id: I16fbfef0a12731978d731a81fbfc8e691a34112e
+Signed-off-by: Hariharan Basuthkar <quic_hbasuthk@quicinc.com>
+---
+ .../mac80211/files/lib/netifd/wireless/mac80211.sh   | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 9fabbd932b68..10c1f4b6c592 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -273,16 +273,24 @@ mac80211_hostapd_setup_base() {
+ 	fi
+ 	idx="$channel"
+ 	case "$htmode" in
+-		VHT20|HE20|EHT20) enable_ac=1;;
++		VHT20|HE20|EHT20)
++			enable_ac=1
++			if [ "$hwmode" = "a" ]; then
++				vht_oper_chwidth=0
++				vht_center_seg0=$idx
++				eht_center_seg0=$idx
++			fi
++			;;
+ 		VHT40|HE40|EHT40)
+ 			case "$(( (($channel / 4) + $chan_ofs) % 2 ))" in
+ 				1) idx=$(($channel + 2));;
+ 				0) idx=$(($channel - 2));;
+ 			esac
+ 			enable_ac=1
+-			if [ $channel -ge 36 ]; then
++			if [ "$hwmode" = "a" ]; then
+ 				vht_oper_chwidth=0
+ 				vht_center_seg0=$idx
++				eht_center_seg0=$idx
+ 			fi
+ 		;;
+ 		VHT80|HE80|EHT80)
+-- 
+2.34.1
+
