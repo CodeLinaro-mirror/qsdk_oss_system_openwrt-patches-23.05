@@ -1,0 +1,26 @@
+From 38fdcd2ae1027ee57bcafa2c836733acb5c24ce5 Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <amosam@qti.qualcomm.com>
+Date: Fri, 3 May 2024 16:43:52 +0530
+Subject: [PATCH] Revert "hostapd: fix 11r defaults when using SAE"
+
+This reverts commit e5a12edb883fe246afdb6bf897286865b0d4eeb5.
+---
+ package/network/services/hostapd/files/hostapd.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 73bd1bbeeb91..5d588b3bde01 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -909,7 +909,7 @@ hostapd_set_bss_options() {
+ 			set_default reassociation_deadline 1000
+ 
+ 			case "$auth_type" in
+-				psk)
++				psk|sae|psk-sae)
+ 					set_default ft_psk_generate_local 1
+ 				;;
+ 				*)
+-- 
+2.34.1
+

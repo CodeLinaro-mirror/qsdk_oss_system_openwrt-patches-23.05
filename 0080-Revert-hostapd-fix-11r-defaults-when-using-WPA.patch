@@ -1,0 +1,69 @@
+From 584c5a018fa559fcfd5b574457606cfed460f401 Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <amosam@qti.qualcomm.com>
+Date: Fri, 3 May 2024 16:42:31 +0530
+Subject: [PATCH] Revert "hostapd: fix 11r defaults when using WPA"
+
+This reverts commit 503f78f91cddd4ba77731b5fc872b23455d45264.
+---
+ .../network/services/hostapd/files/hostapd.sh | 28 +++++++++----------
+ 1 file changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 8e0cf4f09124..73bd1bbeeb91 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -43,7 +43,7 @@ hostapd_append_wpa_key_mgmt() {
+ 	case "$auth_type" in
+ 		psk|eap)
+ 			append wpa_key_mgmt "WPA-$auth_type_l"
+-			[ "${wpa:-2}" -ge 2 ] && [ "${ieee80211r:-0}" -gt 0 ] && append wpa_key_mgmt "FT-${auth_type_l}"
++			[ "${ieee80211r:-0}" -gt 0 ] && append wpa_key_mgmt "FT-${auth_type_l}"
+ 			[ "${ieee80211w:-0}" -gt 0 ] && append wpa_key_mgmt "WPA-${auth_type_l}-SHA256"
+ 		;;
+ 		eap192)
+@@ -897,21 +897,10 @@ hostapd_set_bss_options() {
+ 		}
+ 	fi
+ 
+-	json_get_vars ieee80211r
+-	set_default ieee80211r 0
+ 	if [ "$wpa" -ge "1" ]; then
+-		if [ "$fils" -gt 0 ]; then
+-			json_get_vars fils_realm
+-			set_default fils_realm "$(echo "$ssid" | md5sum | head -c 8)"
+-		fi
+-
+-		append bss_conf "wpa_disable_eapol_key_retries=$wpa_disable_eapol_key_retries" "$N"
+-
+-		hostapd_append_wpa_key_mgmt
+-		[ -n "$wpa_key_mgmt" ] && append bss_conf "wpa_key_mgmt=$wpa_key_mgmt" "$N"
+-	fi
++		json_get_vars ieee80211r
++		set_default ieee80211r 0
+ 
+-	if [ "$wpa" -ge "2" ]; then
+ 		if [ "$ieee80211r" -gt "0" ]; then
+ 			json_get_vars mobility_domain ft_psk_generate_local ft_over_ds reassociation_deadline
+ 
+@@ -961,7 +950,18 @@ hostapd_set_bss_options() {
+ 				done
+ 			fi
+ 		fi
++		if [ "$fils" -gt 0 ]; then
++			json_get_vars fils_realm
++			set_default fils_realm "$(echo "$ssid" | md5sum | head -c 8)"
++		fi
++
++		append bss_conf "wpa_disable_eapol_key_retries=$wpa_disable_eapol_key_retries" "$N"
+ 
++		hostapd_append_wpa_key_mgmt
++		[ -n "$wpa_key_mgmt" ] && append bss_conf "wpa_key_mgmt=$wpa_key_mgmt" "$N"
++	fi
++
++	if [ "$wpa" -ge "2" ]; then
+ 		if [ -n "$network_bridge" -a "$rsn_preauth" = 1 ]; then
+ 			set_default auth_cache 1
+ 			append bss_conf "rsn_preauth=1" "$N"
+-- 
+2.34.1
+

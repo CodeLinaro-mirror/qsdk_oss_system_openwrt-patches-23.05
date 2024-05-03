@@ -1,0 +1,26 @@
+From fa3de54d202b0e8f41956bd011df52e347631870 Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <amosam@qti.qualcomm.com>
+Date: Fri, 3 May 2024 16:45:26 +0530
+Subject: [PATCH] Revert "hostapd: fix FILS AKM selection with EAP-192"
+
+This reverts commit 31ae9728ffca5d4ff8bf6b56b8e7f55e4ce749eb.
+---
+ package/network/services/hostapd/files/hostapd.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 5d588b3bde01..271c1f7becd2 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -77,7 +77,7 @@ hostapd_append_wpa_key_mgmt() {
+ 
+ 	[ "$fils" -gt 0 ] && {
+ 		case "$auth_type" in
+-			eap192)
++			eap-192)
+ 				append wpa_key_mgmt FILS-SHA384
+ 				[ "${ieee80211r:-0}" -gt 0 ] && append wpa_key_mgmt FT-FILS-SHA384
+ 			;;
+-- 
+2.34.1
+

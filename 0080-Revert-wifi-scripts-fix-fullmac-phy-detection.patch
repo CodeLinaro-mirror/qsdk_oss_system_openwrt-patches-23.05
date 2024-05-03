@@ -1,0 +1,26 @@
+From c469346c1d2922b141593ccfcd2539ef3d414acc Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <amosam@qti.qualcomm.com>
+Date: Fri, 3 May 2024 16:46:10 +0530
+Subject: [PATCH] Revert "wifi-scripts: fix fullmac phy detection"
+
+This reverts commit b79583c97513bebcea1e4a47792b0cf112dcbd68.
+---
+ package/network/services/hostapd/files/common.uc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/common.uc b/package/network/services/hostapd/files/common.uc
+index 750e3ae71c27..4c33779af935 100644
+--- a/package/network/services/hostapd/files/common.uc
++++ b/package/network/services/hostapd/files/common.uc
+@@ -49,7 +49,7 @@ function __phy_is_fullmac(phyidx)
+ {
+ 	let data = nl80211.request(nl80211.const.NL80211_CMD_GET_WIPHY, 0, { wiphy: phyidx });
+ 
+-	return !data.software_iftypes.monitor;
++	return !data.software_iftypes.ap_vlan;
+ }
+ 
+ function phy_is_fullmac(phy)
+-- 
+2.34.1
+
