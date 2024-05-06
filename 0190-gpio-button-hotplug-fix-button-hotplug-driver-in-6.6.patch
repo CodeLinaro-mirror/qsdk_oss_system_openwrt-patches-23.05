@@ -1,0 +1,32 @@
+From 3e75e779ac0e8d6f3defbea8120d6ac339f0dca5 Mon Sep 17 00:00:00 2001
+From: Vijay Balaji <quic_vijbal@quicinc.com>
+Date: Tue, 30 Apr 2024 20:11:12 +0530
+Subject: [PATCH] gpio-button-hotplug : fix button hotplug driver in 6.6
+
+This change fixes the GPIO descriptor fetch for
+button hotplug driver for linux version 6.6
+
+Change-Id: Ic0fad506bb3db6cb5d1e357865c08c349fad4542
+Signed-off-by: Vijay Balaji <vijbal@qti.qualcomm.com>
+---
+ package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c b/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c
+index 3ce70f939665..1b1fa2087a7d 100644
+--- a/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c
++++ b/package/kernel/gpio-button-hotplug/src/gpio-button-hotplug.c
+@@ -542,7 +542,9 @@ static int gpio_keys_button_probe(struct platform_device *pdev,
+ 			bdata->gpiod = devm_gpiod_get_from_of_node(dev,
+ 				child, "gpios", 0, GPIOD_IN, desc);
+ #else
+-			bdata->gpiod = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_LOW);
++			bdata->gpiod = devm_fwnode_gpiod_get(dev,
++				of_fwnode_handle(child), NULL, GPIOD_IN,
++				desc);
+ #endif
+ 
+ 			prev = child;
+-- 
+2.34.1
+
