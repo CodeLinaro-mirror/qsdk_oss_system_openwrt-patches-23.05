@@ -1,0 +1,77 @@
+From 847bf2cab16d4e7c7e1603855c513ee833821c0c Mon Sep 17 00:00:00 2001
+From: Harish Rachakonda <quic_rachakon@quicinc.com>
+Date: Thu, 9 May 2024 12:17:50 +0530
+Subject: [PATCH] mac80211.sh: Fix interface not coming up after network
+ restart
+
+Currently, whenever network reload is given, the previously created
+single instance of MLO hostapd is not destroyed and interfaces are
+not coming-up. When 2G interface is deleted MLO hostapd is not destroyed
+because the file name of MLO hostapd instance is suffixed with
+device name.
+
+Fix this issue by changing the hostapd pid file name with phy.
+
+Change-Id: I71fe63535ed1161e8c11b2bb77e92e95b54f0d81
+Signed-off-by: Harish Rachakonda <quic_rachakon@quicinc.com>
+---
+ .../mac80211/files/lib/netifd/wireless/mac80211.sh | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 2edbebcd2bce..2d1229e662f4 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1789,10 +1789,10 @@ mac80211_vap_cleanup() {
+ 					rm -rf /var/run/hostapd-${4}.lock
+ 				fi
+ 
+-				if [ -f "/var/run/wifi-$device.pid" ]; then
+-					pid=$(cat /var/run/wifi-$device.pid)
++				if [ -f "/var/run/wifi-$phy.pid" ]; then
++					pid=$(cat /var/run/wifi-$phy.pid)
+ 					kill -15 $pid
+-					rm -rf  /var/run/wifi-$device.pid
++					rm -rf  /var/run/wifi-$phy.pid
+ 					rm /var/run/hostapd/w*
+ 				fi
+ 			;;
+@@ -2099,7 +2099,7 @@ drv_mac80211_setup() {
+ 			hostapd_cli -iglobal raw ADD bss_config=$dev_wlan:$hostapd_conf_file
+ 			touch /var/run/hostapd-$dev_wlan.lock
+ 		else
+-			if [ -f "/var/run/wifi-$device.pid" ]; then
++			if [ -f "/var/run/wifi-$phy.pid" ]; then
+ 				return
+ 			fi
+ 			touch /var/run/hostapd-$device-updated-cfg
+@@ -2112,7 +2112,7 @@ drv_mac80211_setup() {
+ 					append  config_files /var/run/hostapd-phy${phy#phy}_${__band}.conf
+ 				done
+ 				#MLO vaps, single instance of hostapd is started
+-				/usr/sbin/hostapd -B -P /var/run/wifi-"$device".pid $config_files
++				/usr/sbin/hostapd -B -P /var/run/wifi-"$phy".pid $config_files
+ 				ret="$?"
+ 
+ 				if [ "$band" = "5g" ]; then
+@@ -2146,7 +2146,7 @@ drv_mac80211_setup() {
+ 							hostapd_state="$(hostapd_cli -i $interf_dfs status 2> /dev/null | grep state | cut -d'=' -f 2)"
+ 						fi
+ 						if [ "$hostapd_state" = "ENABLED" ]; then
+-							wireless_add_process "$(cat /var/run/wifi-"$device".pid)" "/usr/sbin/hostapd" 1
++							wireless_add_process "$(cat /var/run/wifi-"$phy".pid)" "/usr/sbin/hostapd" 1
+ 							[ "$ret" != 0 ] && {
+ 							wireless_setup_failed HOSTAPD_START_FAILED
+ 							return
+@@ -2157,7 +2157,7 @@ drv_mac80211_setup() {
+ 
+ 					done
+ 				else
+-					wireless_add_process "$(cat /var/run/wifi-"$device".pid)" "/usr/sbin/hostapd" 1
++					wireless_add_process "$(cat /var/run/wifi-"$phy".pid)" "/usr/sbin/hostapd" 1
+ 					[ "$ret" != 0 ] && {
+ 						wireless_setup_failed HOSTAPD_START_FAILED
+ 						return
+-- 
+2.34.1
+
