@@ -1,0 +1,41 @@
+From 5ba774b3ff17194c706b15b3a72798f32423dc58 Mon Sep 17 00:00:00 2001
+From: Hari Chandrakanthan <quic_haric@quicinc.com>
+Date: Wed, 22 May 2024 17:23:46 +0530
+Subject: [PATCH] openwrt : blacklist legacy iptables
+
+The following warning print is observed with iptables command.
+"#Warning: iptables-legacy tables present, use iptables-legacy to see them"
+
+The iptables binary throws this warning if legacy iptable modules
+are present in the system.
+
+Openwrt 23.05 and greater use nf tables instead of legacy iptables.
+
+Since the legacy iptables modules are not used in the system,
+disable the autoload of those modules.
+
+Change-Id: I607cc5429d58579819b4a9111101078e626ae0a5
+Signed-off-by: Hari Chandrakanthan <quic_haric@quicinc.com>
+---
+ package/system/ubox/files/modules.conf | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/package/system/ubox/files/modules.conf b/package/system/ubox/files/modules.conf
+index f54345fe4f7e..64f3d869b253 100644
+--- a/package/system/ubox/files/modules.conf
++++ b/package/system/ubox/files/modules.conf
+@@ -1,3 +1,11 @@
+ # examples:
+ # options mod1 option=val
+ # blacklist mod2
++blacklist iptable_mangle
++blacklist ip6table_mangle
++blacklist iptable_nat
++blacklist ip6table_nat
++blacklist iptable_raw
++blacklist ip6table_raw
++blacklist iptable_filter
++blacklist ip6table_filter
+-- 
+2.34.1
+
