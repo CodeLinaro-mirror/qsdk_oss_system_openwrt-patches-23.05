@@ -1,0 +1,30 @@
+From 6d5d1edf1b9b6d41f3c1e7aa8c0d927b504284b7 Mon Sep 17 00:00:00 2001
+From: Pavankumar Nandeshwar <quic_pnandesh@quicinc.com>
+Date: Tue, 9 Apr 2024 08:49:30 +0530
+Subject: [PATCH] Makefile: Copy ath_dp_accel_cfg.h to staging dir
+
+DS feature requires ath_dp_accel_cfg.h to be used by both nss-ecm and ath module.
+This file is created by ath module and copy to staging dir to get accessed by
+nss-ecm module
+
+Change-Id: I87a1fc446c25c01b65d185878c6aca3a95157a3b
+Signed-off-by: Pavankumar Nandeshwar <quic_pnandesh@quicinc.com>
+---
+ package/kernel/mac80211/Makefile | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
+index 06ebd180073f..c2cb391fa524 100644
+--- a/package/kernel/mac80211/Makefile
++++ b/package/kernel/mac80211/Makefile
+@@ -541,6 +541,7 @@ define KernelPackage/ath/install
+ 	$(INSTALL_DIR) $(STAGING_DIR)/usr/include/
+ 	$(CP) $(PKG_BUILD_DIR)/include/ath/ath_sawf.h $(STAGING_DIR)/usr/include/
+ 	$(CP) $(PKG_BUILD_DIR)/include/ath/ath_fse.h $(STAGING_DIR)/usr/include/
++	$(CP) $(PKG_BUILD_DIR)/include/ath/ath_dp_accel_cfg.h $(STAGING_DIR)/usr/include/
+ endef
+ 
+ define KernelPackage/ath11k/install
+-- 
+2.34.1
+
