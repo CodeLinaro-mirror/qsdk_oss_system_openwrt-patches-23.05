@@ -1,0 +1,31 @@
+From 6e10da0d37aa8ed4829d809682b6f0d998115a19 Mon Sep 17 00:00:00 2001
+From: Balamurugan Ramar <quic_bramar@quicinc.com>
+Date: Mon, 10 Jun 2024 15:49:59 +0530
+Subject: [PATCH] /sbin/wifi: Avoid to call "ubus call network reload" two
+ times
+
+"ubus call network reload" is called two times asynchronously.
+Before completing first restart, second restart triggered
+and it leads to the unexpected behavior.
+
+Change-Id: I8d26f82e3e6c01152c3a93c00317e0c5d95ed1a0
+Signed-off-by: Balamurugan Ramar <quic_bramar@quicinc.com>
+---
+ package/base-files/files/sbin/wifi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/base-files/files/sbin/wifi b/package/base-files/files/sbin/wifi
+index 8cf725731d83..e878e61e5017 100755
+--- a/package/base-files/files/sbin/wifi
++++ b/package/base-files/files/sbin/wifi
+@@ -366,6 +366,6 @@ case "$1" in
+         multi_down) [ "$DISABLE_NET_RELOAD" == "1" ] || ubus call network reload; multi_radio_wifi_updown "$@";;
+ 	--help|help) usage;;
+ 	reconf) wifi_updown "reconf" "$2";;
+-	''|up) [ "$DISABLE_NET_RELOAD" == "1" ] || ubus call network reload; wifi_updown "enable" "$2" "$3" "wifi_up";;
++	''|up) wifi_updown "enable" "$2" "$3" "wifi_up";;
+ 	*) usage; exit 1;;
+ esac
+-- 
+2.34.1
+
