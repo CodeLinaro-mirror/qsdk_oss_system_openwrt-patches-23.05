@@ -1,0 +1,36 @@
+From fc176ab072536c606c9e465f46b157474d07d589 Mon Sep 17 00:00:00 2001
+From: Neha Bisht <quic_nbisht@quicinc.com>
+Date: Thu, 20 Jun 2024 11:11:55 +0530
+Subject: [PATCH] QSDK: mac80211.sh: Disable qdisc for DS mode during wifi
+
+DS doesn't support qdisc shaping, so disable qdisc for
+DS acceleration mode by default during wifi restart.
+
+Change-Id: I2bc6838ea771177977e91257b5f35ad70c0056d3
+Signed-off-by: Neha Bisht <quic_nbisht@quicinc.com>
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 750aec89a232..749ed27ce601 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1123,6 +1123,14 @@ mac80211_prepare_vif() {
+ 
+ 	if_idx=$((${if_idx:-0} + 1))
+ 
++	disable_qdisc_for_ds=$(cat /sys/module/ath12k/parameters/ppe_ds_enable)
++        if [ -n "$disable_qdisc_for_ds" ] && [ $disable_qdisc_for_ds == '1' ]; then
++                [ -f "/lib/ds_enable.sh" ] && {
++                        . /lib/ds_enable.sh
++                        disable_qdisc_on_eth
++                }
++        fi
++
+ 	set_default wds 0
+ 	set_default powersave 0
+ 
+-- 
+2.34.1
+
