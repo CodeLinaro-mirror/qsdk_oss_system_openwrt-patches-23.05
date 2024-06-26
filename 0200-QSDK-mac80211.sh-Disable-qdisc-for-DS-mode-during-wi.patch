@@ -13,12 +13,12 @@ Signed-off-by: Neha Bisht <quic_nbisht@quicinc.com>
  1 file changed, 8 insertions(+)
 
 diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
-index 750aec89a232..749ed27ce601 100644
+index c720acdf5a59..393fa781ae4f 100644
 --- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
 +++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
-@@ -1123,6 +1123,14 @@ mac80211_prepare_vif() {
- 
- 	if_idx=$((${if_idx:-0} + 1))
+@@ -1149,6 +1149,14 @@ mac80211_prepare_vif() {
+ 		ppe_vp="passive"
+ 	fi
  
 +	disable_qdisc_for_ds=$(cat /sys/module/ath12k/parameters/ppe_ds_enable)
 +        if [ -n "$disable_qdisc_for_ds" ] && [ $disable_qdisc_for_ds == '1' ]; then
