@@ -1,0 +1,30 @@
+From fa7c7e974e0dc777512f11cd2e738a89d2ce6791 Mon Sep 17 00:00:00 2001
+From: Arunpandi Kannan <quic_arunpand@quicinc.com>
+Date: Mon, 8 Jul 2024 14:31:15 +0530
+Subject: [PATCH] hostapd.sh: Add DPP as key management if auth type is dpp
+
+Add wpa_key_mgmt config as DPP if encryption type is DPP.
+
+Change-Id: I330daa12d039f513a3a26097f718f380835a2b30
+Signed-off-by: Arunpandi Kannan <quic_arunpand@quicinc.com>
+---
+ package/network/services/hostapd/files/hostapd.sh | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 18c85f3981d0..f55a7e575454 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -79,6 +79,9 @@ hostapd_append_wpa_key_mgmt() {
+ 		ft-sae-ext-key)
+ 			append wpa_key_mgmt "FT-SAE-EXT-KEY"
+ 		;;
++		dpp)
++			append wpa_key_mgmt "DPP"
++		;;
+ 	esac
+ 
+ 	[ "$fils" -gt 0 ] && {
+-- 
+2.34.1
+
