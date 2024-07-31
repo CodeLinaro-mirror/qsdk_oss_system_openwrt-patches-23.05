@@ -1,0 +1,29 @@
+From ac37fae2c6e124dcba6338b318f0df3a02a38e33 Mon Sep 17 00:00:00 2001
+From: Hari Naraayana Desikan Kannan <quic_hnaraaya@quicinc.com>
+Date: Thu, 25 Jul 2024 16:10:23 +0530
+Subject: [PATCH]  Added debug symbols for debug profile
+
+Change-Id: I2b1da4cfeb895d539827d7634c0cf14f14e80eed
+Signed-off-by: Hari Naraayana Desikan Kannan <quic_hnaraaya@quicinc.com>
+---
+ package/network/services/hostapd/Makefile | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index abe376765686..89c213d67e4f 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -618,6 +618,10 @@ TARGET_CPPFLAGS := \
+ TARGET_LDFLAGS += -lubox -lubus
+ TARGET_CFLAGS += -fPIC
+ 
++ifdef CONFIG_DEBUG
++	TARGET_CFLAGS += -g3
++endif
++
+ ifdef CONFIG_PACKAGE_kmod-cfg80211
+   TARGET_LDFLAGS += -lm -lnl-tiny
+ endif
+-- 
+2.34.1
+
