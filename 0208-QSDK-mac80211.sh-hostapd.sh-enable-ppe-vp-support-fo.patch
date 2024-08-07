@@ -1,0 +1,46 @@
+From 8fbfacadd4c0556d5a54e3fa32a90ce02b40113d Mon Sep 17 00:00:00 2001
+From: Hari Chandrakanthan <quic_haric@quicinc.com>
+Date: Thu, 11 Jul 2024 17:25:02 +0530
+Subject: [PATCH] QSDK:mac80211.sh/hostapd.sh enable ppe vp support for mesh
+
+Add support to allow ppe vp active configuration for mesh interface.
+
+Change-Id: I5a167b19a2a3ab5331d75e6366c6e7172808a651
+Signed-off-by: Hari Chandrakanthan <quic_haric@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 2 +-
+ package/network/services/hostapd/files/hostapd.sh             | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index 393fa781ae4f..71e18afe0f13 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1145,7 +1145,7 @@ mac80211_prepare_vif() {
+ 	if_idx=$((${if_idx:-0} + 1))
+ 	[ -z $ppe_vp ] && ppe_vp="ds"
+ 
+-	if [ $mode == "mesh" ]; then
++	if [ $mode == "mesh" ] && [ $ppe_vp == "ds" ]; then
+ 		ppe_vp="passive"
+ 	fi
+ 
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 18c85f3981d0..f76b5b979cab 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -1676,9 +1676,9 @@ wpa_supplicant_add_network() {
+ 			;;
+ 	esac
+ 
+-	[ "$mode" = "mesh" ] && {
++	if [ "$mode" = "mesh" ] && [ "$ppe_vp_type" -eq 3 ]; then
+ 		ppe_vp_type=1
+-	}
++	fi
+ 
+ 	if [ "$key_mgmt" = "WPS" ]; then
+ 		echo "wps_cred_processing=1" >> "$_config"
+-- 
+2.34.1
+
