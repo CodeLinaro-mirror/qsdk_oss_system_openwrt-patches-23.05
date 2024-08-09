@@ -1,0 +1,33 @@
+From 26b810e932535451c32a226b59556fd5a8c8bf70 Mon Sep 17 00:00:00 2001
+From: Gunaal R <quic_gunar@quicinc.com>
+Date: Wed, 31 Jul 2024 16:35:55 +0530
+Subject: [PATCH] hostapd.sh : Added EHT20 bandwidth support for mesh
+
+Currently we cannot bring up EHT20 bandwidth in mesh
+because of "disable_ht40=1" parameter. Due to this,
+when we configure mesh in EHT20 it comes up in EHT40.
+
+Fix this issue by adding EHT20 bandwidth in mesh.
+
+Change-Id: I5a43df2773419e335cf12340f259db6a6e50b80e
+Signed-off-by: Gunaal R <quic_gunar@quicinc.com>
+---
+ package/network/services/hostapd/files/hostapd.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index d5a6a2e7c908..86f89243c682 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -1341,7 +1341,7 @@ wpa_supplicant_set_fixed_freq() {
+ 	append network_data "frequency=$freq" "$N$T"
+ 	case "$htmode" in
+ 		NOHT) append network_data "disable_ht=1" "$N$T";;
+-		HE20|HT20|VHT20) append network_data "disable_ht40=1" "$N$T";;
++		HE20|HT20|VHT20|EHT20) append network_data "disable_ht40=1" "$N$T";;
+ 		HT40*|VHT40|VHT80|VHT160|HE40|HE80|HE160) append network_data "ht40=1" "$N$T";;
+ 	esac
+ 	case "$htmode" in
+-- 
+2.34.1
+
