@@ -1,0 +1,185 @@
+From 8b43c8cf8ffc1d0f9edd0f21c2e290bd68fff8b1 Mon Sep 17 00:00:00 2001
+From: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+Date: Mon, 5 Aug 2024 16:39:23 +0530
+Subject: [PATCH] mac80211.sh: Add support for 6GHz low and 6GHz high
+
+The current script doesn't generate the config for 6GHz Low
+and 6GHz High radios are present in a board and it will generate
+the wireless config with 6GHz full band frequencies for 1 of the 6GHz
+radio and won't generate the config for another 6GHz radio.
+
+Hence, added the support to generate the wireless config for 6GHz low
+and high with proper frequency ranges.
+
+Change-Id: Ife2ce918c32ccd545f00a757dea4815c81037729
+Co-authored-by: Rajat Soni <quic_rajson@quicinc.com>
+Signed-off-by: Maharaja Kennadyrajan <quic_mkenna@quicinc.com>
+---
+ .../mac80211/files/lib/wifi/mac80211.sh       | 116 ++++++++++--------
+ 1 file changed, 67 insertions(+), 49 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index 862c0df68f25..b07a3d276193 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -409,6 +409,7 @@ get_band_defaults() {
+ 		local chan="${c%%:*}"
+ 		c="${c#*:}"
+ 		local mode="${c%%:*}"
++		append band_num $band
+ 		case "$band" in
+ 			1) band=2g;;
+ 			2) band=5g;;
+@@ -553,6 +554,67 @@ mac80211_get_channel_list() {
+ 		echo ""
+ 	fi
+ }
++generate_5g_6g_split_phy_config() {
++	splitphy=1
++	for chan in ${need_extraconfig}
++	do
++		if [ ${_mode_band} == '5g' ]; then
++			if [ $chan -eq 100 ]; then
++				chan=149
++			fi
++		else
++			if [ $chan -eq 2 ]; then
++				chan=49
++			else
++				chan=197
++			fi
++		fi
++		chan_list=$(mac80211_get_channel_list $dev $no_hw_idx $chan)
++		uci -q batch <<-EOF
++		set wireless.${name}=wifi-device
++		set wireless.${name}.type=mac80211
++		${dev_id}
++		set wireless.${name}.channel=${chan}
++		set wireless.${name}.channels=${chan_list}
++		set wireless.${name}.band=${_mode_band}
++		set wireless.${name}.htmode=$_htmode
++		set wireless.${name}.disabled=1
++
++		set wireless.default_${name}=wifi-iface
++		set wireless.default_${name}.device=${name}
++		set wireless.default_${name}.network=lan
++		set wireless.default_${name}.mode=ap
++		set wireless.default_${name}.ssid=OpenWrt
++		if [ ${_mode_band} == '5g'  ]; then
++			set wireless.default_${name}.encryption=none
++		else
++			set wireless.default_${name}.encryption=sae
++			set wireless.default_${name}.sae_pwe=1
++			set wireless.default_${name}.key=0123456789
++		fi
++	EOF
++		if [ $is_swiphy ] && [ $splitphy -gt 0 ]; then
++			bandidx=$(($bandidx + 1))
++			name=""radio$devidx\_band$(($bandidx - 1))""
++			splitphy=$(($splitphy - 1))
++		else
++			name="radio${devidx}"
++		fi
++		case "$dev" in
++			phy*)
++				if [ -n "$path" ]; then
++					dev_id="set wireless.${name}.path='$path'"
++				else
++					dev_id="set wireless.${name}.macaddr='$macaddr'"
++				fi
++				;;
++			*)
++				dev_id="set wireless.${name}.phy='$dev'"
++				;;
++		esac
++		uci -q commit wireless
++	done
++}
+ 
+ detect_mac80211() {
+ 	devidx=0
+@@ -566,6 +628,7 @@ detect_mac80211() {
+ 
+ 		dev="${_dev##*/}"
+ 
++		band_num=""
+ 		mode_band=""
+ 		channel=""
+ 		htmode=""
+@@ -595,6 +658,7 @@ detect_mac80211() {
+ 		do
+ 			_mode_band=$(eval echo $mode_band | awk -v I=$mode_bandidx '{print $I}')
+ 			_channel=$(eval echo $channel | awk -v I=$mode_bandidx '{print $I}')
++			_band_num=$(eval echo $band_num | awk -v I=$mode_bandidx '{print $I}')
+ 			if [ $_mode_band == '6g' ]; then
+ 				_channel=49
+ 			elif [ $_mode_band == '2g' ]; then
+@@ -620,7 +684,7 @@ detect_mac80211() {
+ 			fi
+ 			if [ $is_swiphy ]; then
+ 				name=""radio$devidx\_band$(($bandidx - 1))""
+-				expr="iw phy ${dev} info | awk  '/Band ${bandidx}/{ f = 1; next } /Band /{ f = 0 } f'"
++				expr="iw phy ${dev} info | awk  '/Band ${_band_num}/{ f = 1; next } /Band /{ f = 0 } f'"
+ 			else
+ 				name="radio${devidx}"
+ 				expr="iw phy ${dev} info"
+@@ -645,54 +709,8 @@ detect_mac80211() {
+ 					;;
+ 			esac
+ 
+-			# We may need to handle similar logic for 6g band in future if it has split phy.
+-
+-			if [ ${_mode_band} == '5g' ] && [ -n "$need_extraconfig" ]; then
+-				splitphy=1
+-				for chan in ${need_extraconfig}
+-				do
+-					if [ $chan -eq 100 ]; then
+-						chan=149
+-					fi
+-					chan_list=$(mac80211_get_channel_list $dev $no_hw_idx $chan)
+-					uci -q batch <<-EOF
+-						set wireless.${name}=wifi-device
+-						set wireless.${name}.type=mac80211
+-						${dev_id}
+-						set wireless.${name}.channel=${chan}
+-						set wireless.${name}.channels=${chan_list}
+-						set wireless.${name}.band=${_mode_band}
+-						set wireless.${name}.htmode=$_htmode
+-						set wireless.${name}.disabled=1
+-
+-						set wireless.default_${name}=wifi-iface
+-						set wireless.default_${name}.device=${name}
+-						set wireless.default_${name}.network=lan
+-						set wireless.default_${name}.mode=ap
+-						set wireless.default_${name}.ssid=OpenWrt
+-						set wireless.default_${name}.encryption=none
+-				EOF
+-					if [ $is_swiphy ] && [ $splitphy -gt 0 ]; then
+-						bandidx=$(($bandidx + 1))
+-						name=""radio$devidx\_band$(($bandidx - 1))""
+-						splitphy=$(($splitphy - 1))
+-					else
+-						name="radio${devidx}"
+-					fi
+-		                        case "$dev" in
+-						phy*)
+-							if [ -n "$path" ]; then
+-								dev_id="set wireless.${name}.path='$path'"
+-							else
+-								dev_id="set wireless.${name}.macaddr='$macaddr'"
+-							fi
+-							;;
+-						*)
+-							dev_id="set wireless.${name}.phy='$dev'"
+-							;;
+-					esac
+-					uci -q commit wireless
+-				done
++			if ([ ${_mode_band} == '5g' ] || [ ${_mode_band} == '6g' ]) && [ -n "$need_extraconfig" ]; then
++					generate_5g_6g_split_phy_config
+ 			else
+ 				chan_list=$(mac80211_get_channel_list $dev $no_hw_idx $_channel)
+ 				uci -q batch <<-EOF
+-- 
+2.34.1
+
