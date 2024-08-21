@@ -1,0 +1,29 @@
+From bac4b5a20bd153b47687088e5bd62794a1a52b4c Mon Sep 17 00:00:00 2001
+From: Hariharan Basuthkar <quic_hbasuthk@quicinc.com>
+Date: Thu, 8 Aug 2024 22:46:15 +0530
+Subject: [PATCH] hostapd: Copy qca-vendor.h to staging directory
+
+Copy qca-vendor.h to the staging directory, so that it can be used
+by other components.
+
+Change-Id: Idb2afd04dbab192fdcca16ff3feba3b8eb3b017c
+Signed-off-by: Hariharan Basuthkar <quic_hbasuthk@quicinc.com>
+---
+ package/network/services/hostapd/Makefile | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index 89c213d67e4f..e54b1b35cb03 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -722,6 +722,7 @@ define Build/InstallDev
+ 	$(CP) $(PKG_BUILD_DIR)/src/utils/os.h $(1)/usr/include
+ 	$(CP) $(PKG_BUILD_DIR)/src/utils/common.h $(1)/usr/include
+ 	$(CP) $(PKG_BUILD_DIR)/src/utils/wpa_debug.h $(1)/usr/include
++	$(CP) $(PKG_BUILD_DIR)/src/common/qca-vendor.h $(1)/usr/include
+ 	$(CP) $(PKG_BUILD_DIR)/src/drivers/nl80211_copy.h $(1)/usr/include/
+ ifneq ($(CONFIG_PACKAGE_hostapd-utils),)
+ ifneq ($(LOCAL_VARIANT),macsec)
+-- 
+2.34.1
+
