@@ -1,0 +1,50 @@
+From c6a1a5e9ad8709a99bc0117543e440ede14883d8 Mon Sep 17 00:00:00 2001
+From: Naveen S <quic_naves@quicinc.com>
+Date: Wed, 24 Jul 2024 21:16:19 +0530
+Subject: [PATCH] hostapd: KW: Fix for non-void function does not return value
+
+hostapd_ctrl_iface_update() is a non void function where function
+exits without a return value. Fixed the issue by making the
+function as void as in this case the return value is not required
+or used by the user.
+
+Patch-dependency: [None]
+Patch-work: [None]
+Fixes: I54fdf943b (Revert "hostapd: backport from master, including ucode based reload support")
+
+Change-Id: I8f8a040f7e67810344ed50978eff0d3f40e49fd7
+Signed-off-by: Naveen S <quic_naves@quicinc.com>
+---
+ .../services/hostapd/patches/360-ctrl_iface_reload.patch        | 2 +-
+ package/network/services/hostapd/patches/700-wifi-reload.patch  | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/package/network/services/hostapd/patches/360-ctrl_iface_reload.patch b/package/network/services/hostapd/patches/360-ctrl_iface_reload.patch
+index 4d85ea11f906..422110cf095a 100644
+--- a/package/network/services/hostapd/patches/360-ctrl_iface_reload.patch
++++ b/package/network/services/hostapd/patches/360-ctrl_iface_reload.patch
+@@ -62,7 +62,7 @@
+ +	return conf;
+ +}
+ +
+-+static int hostapd_ctrl_iface_update(struct hostapd_data *hapd, char *txt)
+++static void hostapd_ctrl_iface_update(struct hostapd_data *hapd, char *txt)
+ +{
+ +	struct hostapd_config * (*config_read_cb)(const char *config_fname);
+ +	struct hostapd_iface *iface = hapd->iface;
+diff --git a/package/network/services/hostapd/patches/700-wifi-reload.patch b/package/network/services/hostapd/patches/700-wifi-reload.patch
+index 0c7627645f69..14b63fe3e69b 100644
+--- a/package/network/services/hostapd/patches/700-wifi-reload.patch
++++ b/package/network/services/hostapd/patches/700-wifi-reload.patch
+@@ -161,7 +161,7 @@
+  		nl80211_set_bss(bss, params->cts_protect, params->preamble,
+ --- a/hostapd/ctrl_iface.c
+ +++ b/hostapd/ctrl_iface.c
+-@@ -187,7 +187,7 @@ static int hostapd_ctrl_iface_update(str
++@@ -187,7 +187,7 @@ static void hostapd_ctrl_iface_update(str
+  	iface->interfaces->config_read_cb = hostapd_ctrl_iface_config_read;
+  	reload_opts = txt;
+  
+-- 
+2.34.1
+
