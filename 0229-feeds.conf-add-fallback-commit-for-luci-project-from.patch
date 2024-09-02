@@ -1,0 +1,25 @@
+From 546a1f8427dd00f1d050283ac800d183fc0dc19e Mon Sep 17 00:00:00 2001
+From: ` <quic_ratchaya@quicinc.com>
+Date: Wed, 31 Jul 2024 12:01:10 +0530
+Subject: [PATCH] feeds.conf: add fallback commit for luci project from CLO
+
+Signed-off-by: ` <quic_ratchaya@quicinc.com>
+Change-Id: Ia1fa716267956f4e79c236205fd89ba9db5e4a18
+---
+ feeds.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/feeds.conf b/feeds.conf
+index 24dfc9b62908..a9fe7206c3ea 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -1,5 +1,5 @@
+ src-link packages ../qca/feeds/packages
+-src-git luci https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git^ed3b7d828001a6e8891bd78d6aadc5b3c9b20f47
++src-git luci https://git.openwrt.org/project/luci.git^ed3b7d828001a6e8891bd78d6aadc5b3c9b20f47 https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git^ed3b7d828001a6e8891bd78d6aadc5b3c9b20f47
+ src-link routing ../qca/feeds/routing
+ src-link bootloader ../qca/feeds/bootloader
+ src-link qcom_utils_internal ../qca/feeds/qcom-utils-internal
+-- 
+2.34.1
+
