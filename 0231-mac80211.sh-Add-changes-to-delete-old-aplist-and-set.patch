@@ -1,0 +1,60 @@
+From b238bf2483e9ed07c055d6f32e505fc22e73d912 Mon Sep 17 00:00:00 2001
+From: Balamurugan Ramar <quic_bramar@quicinc.com>
+Date: Mon, 16 Sep 2024 09:42:30 +0530
+Subject: [PATCH] mac80211.sh: Add changes to delete old aplist and set retry
+ count.
+
+Issue: Vap interface goes down during network restart
+
+RCA: In network init script, there is one second delay between
+stop and start service. One second is not enough for wifi_down to
+complete. Due to this, start service is invoked before wifi completes.
+This is completely timing issue. Before teardwon completes for all the
+radios, netifd initiates the drv_mac80211_setup and the moment hostapd starts,
+primary interface is deleted. Hence hostapd fails to run.
+
+Fix: Fix can be added two places.
+        1. Increase sleep value in network init script between
+           stop and start service. But this is not recommended
+           as this is a common script.
+        2. Add changes to delete old aplist and set retry count.
+           Clears the old aplist to avoid primary interface deletion
+           before start hostapd
+
+Change-Id: Ia4c56e9e6c85fd3500f092f39a11403150918234
+Signed-off-by: Balamurugan Ramar <quic_bramar@quicinc.com>
+---
+ .../mac80211/files/lib/netifd/wireless/mac80211.sh     | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index ae3df1043714..456c6c265465 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -1952,6 +1952,14 @@ drv_mac80211_setup() {
+ 		return 1
+ 	}
+ 
++	OLDAPLIST=$(uci -q -P /var/state get wireless.${device}.aplist)
++	if [ -n "$OLDAPLIST" ]; then
++		mac80211_vap_ceanup hostapd "${OLDAPLIST}"
++		uci -q -P /var/state revert wireless.${device}
++		wireless_set_retry 1
++		return 1
++	fi
++
+ 	if [ $(cat /sys/module/ath12k/parameters/ppe_rfs_support) == 'Y' ]; then
+ 		# Note: ppe_vp_accel and ppe_vp_rfs are mutually exclusive.
+ 		#       ppe_vp_accel enables PPE acceleration path and ppe_vp_rfs
+@@ -2077,8 +2085,6 @@ drv_mac80211_setup() {
+ 	NEW_MD5=$(test -e "${hostapd_conf_file}" && md5sum ${hostapd_conf_file})
+ 	OLD_MD5=$(uci -q -P /var/state get wireless._${phy}.md5)
+ 
+-	mac80211_vap_cleanup hostapd "${OLDAPLIST}"
+-
+ 	NEWSTALIST=
+ 	NEWUMLIST=
+ 	for_each_interface "sta adhoc mesh monitor" mac80211_prepare_vif ${device}
+-- 
+2.34.1
+
