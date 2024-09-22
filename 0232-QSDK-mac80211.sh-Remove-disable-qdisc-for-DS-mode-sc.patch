@@ -1,0 +1,36 @@
+From b0da29372335b2ce19db6319bb721ee00a329d11 Mon Sep 17 00:00:00 2001
+From: Neha Bisht <quic_nbisht@quicinc.com>
+Date: Wed, 18 Sep 2024 14:37:58 +0530
+Subject: [PATCH] QSDK: mac80211.sh: Remove disable qdisc for DS mode script
+ changes
+
+Remove disable qdisc for DS mode script changes.
+
+Change-Id: I4941829865d673cb718b8350a2b8cf6cf66db151
+Signed-off-by: Neha Bisht <quic_nbisht@quicinc.com>
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index ae3df1043714..cc443d46db95 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -2230,14 +2230,6 @@ drv_mac80211_setup() {
+ 	[ -n "$dropvap" ] && mac80211_vap_cleanup wpa_supplicant "$dropvap"
+ 	wireless_set_up
+ 
+-	disable_qdisc_for_ds=$(cat /sys/module/ath12k/parameters/ppe_ds_enable)
+-        if [ -n "$disable_qdisc_for_ds" ] && [ $disable_qdisc_for_ds == '1' ]; then
+-                [ -f "/lib/ds_enable.sh" ] && {
+-                        . /lib/ds_enable.sh
+-                        disable_qdisc_on_eth
+-                }
+-        fi
+-
+ 	config_get enable_smp_affinity mac80211 enable_smp_affinity 0
+ 
+         if [ "$enable_smp_affinity" -eq 1 ]; then
+-- 
+2.34.1
+
