@@ -1,0 +1,34 @@
+From b90abec44925ef4af86dcbb9a1699a49b3b1fdf2 Mon Sep 17 00:00:00 2001
+From: Karthikeyan Kathirvel <quic_kathirve@quicinc.com>
+Date: Fri, 20 Sep 2024 12:39:33 +0530
+Subject: [PATCH] hostapd: Add SHA256 only if ieee80211w is required
+
+Some of the real time clients are not able to understand
+WPA-PSK-SHA256 RSN they are not supporting PMF and hence clients
+are not initiating authentication request to the AP, which is
+causing the connectivity issue.
+
+Add WPA-PSK-SHA256 only when ieee80211w is required(2).
+
+Change-Id: I67b65b88e89d4d02cd8ce94d3e12812dc699a1e3
+Signed-off-by: Karthikeyan Kathirvel <quic_kathirve@quicinc.com>
+---
+ package/network/services/hostapd/files/hostapd.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package/network/services/hostapd/files/hostapd.sh b/package/network/services/hostapd/files/hostapd.sh
+index 88e64fe02366..f9571f9713c9 100644
+--- a/package/network/services/hostapd/files/hostapd.sh
++++ b/package/network/services/hostapd/files/hostapd.sh
+@@ -66,7 +66,7 @@ hostapd_append_wpa_key_mgmt() {
+ 		psk-sae)
+ 			append wpa_key_mgmt "WPA-PSK"
+ 			[ "${ieee80211r:-0}" -gt 0 ] && append wpa_key_mgmt "FT-PSK"
+-			[ "${ieee80211w:-0}" -gt 0 ] && append wpa_key_mgmt "WPA-PSK-SHA256"
++			[ "${ieee80211w:-0}" -eq 2 ] && append wpa_key_mgmt "WPA-PSK-SHA256"
+ 			append wpa_key_mgmt "SAE"
+ 			[ "${ieee80211r:-0}" -gt 0 ] && append wpa_key_mgmt "FT-SAE"
+ 		;;
+-- 
+2.34.1
+
