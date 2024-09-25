@@ -1,0 +1,47 @@
+From a492eb85a99d6af17626cb376a3802c7ffdae1e6 Mon Sep 17 00:00:00 2001
+From: Rajat Soni <quic_rajson@quicinc.com>
+Date: Fri, 20 Sep 2024 13:20:04 +0530
+Subject: [PATCH] mac80211.sh: Fix 5GHz encryption type in splitphy
+
+Currently, for splitphy 5GHz interfaces have encryption type sae.
+This is due to syntax error, if condition used inside uci batch
+command. Also to align with openwrt community we should use
+encryption as none for 5GHz across all devices.
+
+To fix this we should use if condition outside of uci -batch command.
+
+Fixes: Ife2ce918c32 ("mac80211.sh: Add support for 6GHz low and 6GHz high")
+
+Change-Id: Icfaf85395180f1b614a2bd82c229655beb69c2c7
+Signed-off-by: Rajat Soni <quic_rajson@quicinc.com>
+---
+ package/kernel/mac80211/files/lib/wifi/mac80211.sh | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/wifi/mac80211.sh b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+index b07a3d276193..1b8985577f32 100644
+--- a/package/kernel/mac80211/files/lib/wifi/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/wifi/mac80211.sh
+@@ -585,14 +585,17 @@ generate_5g_6g_split_phy_config() {
+ 		set wireless.default_${name}.network=lan
+ 		set wireless.default_${name}.mode=ap
+ 		set wireless.default_${name}.ssid=OpenWrt
++	EOF
+ 		if [ ${_mode_band} == '5g'  ]; then
+-			set wireless.default_${name}.encryption=none
++			uci set wireless.default_${name}.encryption=none
+ 		else
++			uci -q batch <<-EOF
+ 			set wireless.default_${name}.encryption=sae
+ 			set wireless.default_${name}.sae_pwe=1
+ 			set wireless.default_${name}.key=0123456789
++		EOF
+ 		fi
+-	EOF
++
+ 		if [ $is_swiphy ] && [ $splitphy -gt 0 ]; then
+ 			bandidx=$(($bandidx + 1))
+ 			name=""radio$devidx\_band$(($bandidx - 1))""
+-- 
+2.34.1
+
