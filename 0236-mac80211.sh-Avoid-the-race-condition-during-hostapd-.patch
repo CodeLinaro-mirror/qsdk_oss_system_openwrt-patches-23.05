@@ -1,0 +1,194 @@
+From a6236bfcb7284ed47ddb03f4db781d4323dbbb97 Mon Sep 17 00:00:00 2001
+From: Arulanbu Balusamy <quic_abalusam@quicinc.com>
+Date: Thu, 26 Sep 2024 10:24:34 +0530
+Subject: [PATCH] mac80211.sh: Avoid the race condition during hostapd
+ initilization
+
+For MLO hostapd is triggered from the netifd, after all the cfg files
+are created in /var/run/ according to wireless config file. In
+some cases, hostapd was called twice due to asynchronous calls from
+netifd, causing the hostapd_cfg file to be created for all radios on the
+second attempt. This led to hostapd instances being invoked twice.
+
+So to avoid this race condition introducing the flock for the hostapd
+invoking part.
+
+Change-Id: I85c08477e6fcf4ff9f16a07a504acb6160569cf8
+Signed-off-by: Arulanbu Balusamy <quic_abalusam@quicinc.com>
+---
+ .../files/lib/netifd/wireless/mac80211.sh     | 147 +++++++++---------
+ 1 file changed, 76 insertions(+), 71 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index f41f5c411d2c..a91baa74a0a5 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -2148,89 +2148,94 @@ drv_mac80211_setup() {
+ 		else
+ 			dev_wlan="wlan${phy:0-1}"
+ 		fi
+-
+-		touch /var/run/hostapd-$device-updated-cfg
+-		hostapd_cfg_updated=$(ls /var/run/hostapd-*-updated-cfg | wc -l)
+-
+-		if [ -z "$is_sphy_mband" ] || [ "$hostapd_add_bss" -eq 1 ]; then
+-			[ -f "/var/run/hostapd-$dev_wlan.lock" ] && rm /var/run/hostapd-$dev_wlan.lock
+-			# let hostapd manage interface $dev_wlan
+-			hostapd_cli -iglobal raw ADD bss_config=$dev_wlan:$hostapd_conf_file
+-			touch /var/run/hostapd-$dev_wlan.lock
+-
+-			config_foreach drv_mac80211_radio_count wifi-device
+-			if [ "$hostapd_cfg_updated" = "$radio_up_count" ]; then
+-				[ -f $WIFI_STATE_FILE ] && echo 2 > $WIFI_STATE_FILE
+-			fi
+-		else
+-			if [ -f "/var/run/wifi-$phy.pid" ]; then
+-				return
+-			fi
++		[ -f "/var/run/hostapd-updated-cfg" ] || touch -f "/var/run/hostapd-updated-cfg"
++		if [ -f "/var/run/hostapd-updated-cfg" ]; then
++			exec 200>"/var/run/hostapd-updated-cfg"
++			flock 200
++			touch /var/run/hostapd-$device-updated-cfg
++			hostapd_cfg_updated=$(ls /var/run/hostapd-*-updated-cfg | wc -l)
++
++			if [ -z "$is_sphy_mband" ] || [ "$hostapd_add_bss" -eq 1 ]; then
++				[ -f "/var/run/hostapd-$dev_wlan.lock" ] && rm /var/run/hostapd-$dev_wlan.lock
++				# let hostapd manage interface $dev_wlan
++				hostapd_cli -iglobal raw ADD bss_config=$dev_wlan:$hostapd_conf_file
++				touch /var/run/hostapd-$dev_wlan.lock
++
++				config_foreach drv_mac80211_radio_count wifi-device
++				if [ "$hostapd_cfg_updated" = "$radio_up_count" ]; then
++					[ -f $WIFI_STATE_FILE ] && echo 2 > $WIFI_STATE_FILE
++				fi
++			else
++				if [ -f "/var/run/wifi-$phy.pid" ]; then
++					return
++				fi
+ 		
+-			if [ "$hostapd_cfg_updated" = "$radio_up_count" ]; then
+-				bands_info=$(ls /var/run/hostapd*updated-cfg | grep -o band.)
+-				for __band in $bands_info
+-				do
+-					append  config_files /var/run/hostapd-phy${phy#phy}_${__band}.conf
+-				done
+-				#MLO vaps, single instance of hostapd is started
+-				/usr/sbin/hostapd -B -P /var/run/wifi-"$phy".pid $config_files
+-				ret="$?"
+-
+-				[ -f $WIFI_STATE_FILE -a "$ret" -eq 0 ] && echo 2 > $WIFI_STATE_FILE
++				if [ "$hostapd_cfg_updated" = "$radio_up_count" ]; then
++					bands_info=$(ls /var/run/hostapd*updated-cfg | grep -o band.)
++					for __band in $bands_info
++					do
++						append  config_files /var/run/hostapd-phy${phy#phy}_${__band}.conf
++					done
++					#MLO vaps, single instance of hostapd is started
++					/usr/sbin/hostapd -B -P /var/run/wifi-"$phy".pid $config_files
++					ret="$?"
+ 
+-				if [ "$band" = "5g" ]; then
+-					interf_dfs="$(cat /var/run/hostapd-${phy}_band${device:11:1}.conf | grep interface | grep wlan | cut -d'=' -f 2 )"
+-					iw dev $interf_dfs info 2> /dev/null
+-					ifret="$?"
+-				fi
+-				if [ "$band" = "5g" -a "$ifret" -eq 0 ]; then
+-					config_get ht_mode $device htmode
++					[ -f $WIFI_STATE_FILE -a "$ret" -eq 0 ] && echo 2 > $WIFI_STATE_FILE
+ 
+-					if ([ -n "$ht_mode" ] && [[ $ht_mode == "EHT"* ]]); then
+-						#Wait until link ids are filled, hostapd_cli command can give empty output in starting.
+-						while [ -z "$link_ids" ]; do
+-							link_ids="$(hostapd_cli -i $interf_dfs status | grep link_id= | cut -d'=' -f 2)"
+-						done
++					if [ "$band" = "5g" ]; then
++						interf_dfs="$(cat /var/run/hostapd-${phy}_band${device:11:1}.conf | grep interface | grep wlan | cut -d'=' -f 2 )"
++						iw dev $interf_dfs info 2> /dev/null
++						ifret="$?"
+ 					fi
+-					if [ -n "$link_ids" ]; then
+-						for i in $link_ids
++					if [ "$band" = "5g" -a "$ifret" -eq 0 ]; then
++						config_get ht_mode $device htmode
++
++						if ([ -n "$ht_mode" ] && [[ $ht_mode == "EHT"* ]]); then
++							#Wait until link ids are filled, hostapd_cli command can give empty output in starting.
++							while [ -z "$link_ids" ]; do
++								link_ids="$(hostapd_cli -i $interf_dfs status | grep link_id= | cut -d'=' -f 2)"
++							done
++						fi
++						if [ -n "$link_ids" ]; then
++							for i in $link_ids
++							do
++								interf_state="$(hostapd_cli -i $interf_dfs -l $i status | grep state | cut -d'=' -f 2)"
++								if [ "$interf_state" = "DFS" ]; then
++									link=$i
++								fi
++							done
++						fi
++						while true;
+ 						do
+-							interf_state="$(hostapd_cli -i $interf_dfs -l $i status | grep state | cut -d'=' -f 2)"
+-							if [ "$interf_state" = "DFS" ]; then
+-								link=$i
++							if [ -n "$link" ]; then
++								hostapd_state="$(hostapd_cli -i $interf_dfs -l $link status 2> /dev/null | grep state | cut -d'=' -f 2)"
++							else
++								hostapd_state="$(hostapd_cli -i $interf_dfs status 2> /dev/null | grep state | cut -d'=' -f 2)"
+ 							fi
++							if [ "$hostapd_state" = "ENABLED" ]; then
++								wireless_add_process "$(cat /var/run/wifi-"$phy".pid)" "/usr/sbin/hostapd" 1
++								[ "$ret" != 0 ] && {
++								wireless_setup_failed HOSTAPD_START_FAILED
++								return
++								}
++								update_primary_link
++								break;
++							fi
++
+ 						done
+-					fi
+-					while true;
+-					do
+-						if [ -n "$link" ]; then
+-							hostapd_state="$(hostapd_cli -i $interf_dfs -l $link status 2> /dev/null | grep state | cut -d'=' -f 2)"
+-						else
+-							hostapd_state="$(hostapd_cli -i $interf_dfs status 2> /dev/null | grep state | cut -d'=' -f 2)"
+-						fi
+-						if [ "$hostapd_state" = "ENABLED" ]; then
+-							wireless_add_process "$(cat /var/run/wifi-"$phy".pid)" "/usr/sbin/hostapd" 1
+-							[ "$ret" != 0 ] && {
++					else
++						wireless_add_process "$(cat /var/run/wifi-"$phy".pid)" "/usr/sbin/hostapd" 1
++						[ "$ret" != 0 ] && {
+ 							wireless_setup_failed HOSTAPD_START_FAILED
+ 							return
+-							}
+-							update_primary_link
+-							break;
+-						fi
+-
+-					done
++						}
++						update_primay_link
++					fi
+ 				else
+-					wireless_add_process "$(cat /var/run/wifi-"$phy".pid)" "/usr/sbin/hostapd" 1
+-					[ "$ret" != 0 ] && {
+-						wireless_setup_failed HOSTAPD_START_FAILED
+-						return
+-					}
+-					update_primay_link
++					hostapd_started=0
+ 				fi
+-			else
+-				hostapd_started=0
+ 			fi
++			flock -u 200
+ 		fi
+ 		hostapd_dpp_action $ifname
+ 
+-- 
+2.34.1
+
