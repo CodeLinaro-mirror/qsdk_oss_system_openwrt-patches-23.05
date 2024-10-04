@@ -1,0 +1,37 @@
+From 7e260b8aa2a70a5463fd516743d5bb6097f4e1b5 Mon Sep 17 00:00:00 2001
+From: Balamurugan Ramar <quic_bramar@quicinc.com>
+Date: Thu, 3 Oct 2024 22:19:37 +0530
+Subject: [PATCH] mac80211.sh: Fix for the vap up failure issue.
+
+hostapd is not started due to the wrong assumption of
+radio count in dual phy platform. Add separate count
+variable for phy0 and phy1 to fix this issue.
+
+Fixes: 2b1dbf76d9431 (Add wifi state support for sync)
+
+Change-Id: I9ec8a0a7537b43c103fa0188128bd37f3cc17df4
+Signed-off-by: Balamurugan Ramar <quic_bramar@quicinc.com>
+---
+ .../kernel/mac80211/files/lib/netifd/wireless/mac80211.sh    | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+index a91baa74a0a5..82d83eb2ebe3 100644
+--- a/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
++++ b/package/kernel/mac80211/files/lib/netifd/wireless/mac80211.sh
+@@ -2169,9 +2169,10 @@ drv_mac80211_setup() {
+ 				if [ -f "/var/run/wifi-$phy.pid" ]; then
+ 					return
+ 				fi
+-		
++				touch /var/run/hostapd-mld-$device-updated-cfg
++				hostapd_cfg_updated=$(ls /var/run/hostapd-mld-*-updated-cfg | wc -l)
+ 				if [ "$hostapd_cfg_updated" = "$radio_up_count" ]; then
+-					bands_info=$(ls /var/run/hostapd*updated-cfg | grep -o band.)
++					bands_info=$(ls /var/run/hostapd-mld-*-updated-cfg | grep -o band.)
+ 					for __band in $bands_info
+ 					do
+ 						append  config_files /var/run/hostapd-phy${phy#phy}_${__band}.conf
+-- 
+2.34.1
+
